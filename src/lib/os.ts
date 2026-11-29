@@ -1,6 +1,6 @@
 import {type Launch, launchEvent} from "./events.ts";
-import {EpkAlert} from "../components/apps/dialog/alert.ts";
-import type {EpkApp} from "../components/app.ts";
+import {Win32Alert} from "../components/apps/dialog/alert.ts";
+import type {Win32App} from "../components/app.ts";
 import {WindowRestriction} from "../components/window.ts";
 
 export enum SystemSound {
@@ -13,8 +13,8 @@ export function playSound(sound: SystemSound) {
   return new Audio(sound).play()
 }
 
-function getAlertDialog(alerter: EpkApp, title: string, message: string): EpkAlert {
-  const alert = alerter.spawnDialog(EpkAlert)
+function getAlertDialog(alerter: Win32App, title: string, message: string): Win32Alert {
+  const alert = alerter.spawnDialog(Win32Alert)
   alert.message = message
   alert.windowTitle = title
   return alert
@@ -28,7 +28,7 @@ function getAlertDialogLaunchArgs(message: string): Partial<Launch> {
   }
 }
 
-export function alertDialog(alerter: EpkApp, title: string, message: string) {
+export function alertDialog(alerter: Win32App, title: string, message: string) {
   playSound(SystemSound.Error).then(() => {
     alerter.dispatchEvent(
       launchEvent(
@@ -39,7 +39,7 @@ export function alertDialog(alerter: EpkApp, title: string, message: string) {
   })
 }
 
-export function warnDialog(alerter: EpkApp, title: string, message: string, args: Partial<EpkAlert> = {}) {
+export function warnDialog(alerter: Win32App, title: string, message: string, args: Partial<Win32Alert> = {}) {
   alerter.dispatchEvent(
     launchEvent(() => {
         const alert = getAlertDialog(alerter, title, message)

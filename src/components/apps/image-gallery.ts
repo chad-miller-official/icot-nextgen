@@ -1,5 +1,5 @@
 import {css, html, type TemplateResult} from "lit";
-import {EpkApp} from "../app.ts";
+import {Win32App} from "../app.ts";
 import {customElement, property, query, state} from "lit/decorators.js";
 import {type FolderNode, type LinkNode, loadFolderNode} from "../../lib/fs.ts";
 import {Task, TaskStatus} from "@lit/task";
@@ -11,9 +11,9 @@ import {alertDialog} from "../../lib/os.ts";
 import {type Dimensions, WindowState} from "../window.ts";
 
 @customElement('image-gallery')
-export class ImageGallery extends EpkApp {
+export class ImageGallery extends Win32App {
   static styles = [
-    ...EpkApp.styles,
+    ...Win32App.styles,
     EXTENDED_UI_STYLE,
     css`
       #image {

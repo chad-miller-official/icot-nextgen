@@ -1,12 +1,12 @@
 import {MediaPlayer} from "../apps/media-player.ts";
 import {customElement} from "lit/decorators.js";
-import {EpkIcon} from "../icon.ts";
-import type {EpkApp} from "../app.ts";
+import {Win32Icon} from "../icon.ts";
+import type {Win32App} from "../app.ts";
 import {getFileExtension, getLinkName} from "../../lib/fs.ts";
 import {WindowRestriction} from "../window.ts";
 
 @customElement('media-icon')
-export class MediaIcon extends EpkIcon {
+export class MediaIcon extends Win32Icon {
   getLaunchOptions() {
     const fileType = (this.fileLinkNode ? getFileExtension(this.fileLinkNode) : null) || ''
 
@@ -28,7 +28,7 @@ export class MediaIcon extends EpkIcon {
     }
   }
 
-  getAppInstance(): EpkApp {
+  getAppInstance(): Win32App {
     const mediaPlayer = new MediaPlayer()
 
     if (this.fileLinkNode) {

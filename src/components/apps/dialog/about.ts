@@ -1,17 +1,17 @@
 import {customElement, property} from "lit/decorators.js";
-import {EpkApp} from "../../app.ts";
+import {Win32App} from "../../app.ts";
 import {css, html} from "lit";
 import {launchEvent} from "../../../lib/events.ts";
 import {Notepad} from "../notepad.ts";
 import {unsafeHTML} from "lit/directives/unsafe-html.js";
 import {LinkNodeType} from "../../../lib/fs.ts";
-import {Dialog} from "./dialog.ts";
+import {Win32Dialog} from "./dialog.ts";
 import type {Dimensions} from "../../window.ts";
 
 @customElement('app-about')
-export class AppAbout extends Dialog(EpkApp) {
+export class AppAbout extends Win32Dialog(Win32App) {
   static styles = [
-    ...EpkApp.styles,
+    ...Win32App.styles,
     css`
       .about-text {
         display: flex;

@@ -1,11 +1,11 @@
 import {type FolderNode, getParentFolderName, loadFolderNode} from "../../../lib/fs.ts";
 import {Task} from "@lit/task";
 import {alertDialog} from "../../../lib/os.ts";
-import type {EpkAppConstructor} from "../../app.ts";
+import type {Win32AppConstructor} from "../../app.ts";
 
 export const DEFAULT_WINDOW_ICON = '/img/icons/small/file-explorer-small.ico'
 
-export function FileViewer<T extends EpkAppConstructor>(Base: T) {
+export function FileViewer<T extends Win32AppConstructor>(Base: T) {
   abstract class FileViewerMixin extends Base {
     protected folderNode?: FolderNode
     protected abstract path: string // This should be a path to an FS spec file

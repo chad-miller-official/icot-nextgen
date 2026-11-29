@@ -1,22 +1,26 @@
 import {css, LitElement, unsafeCSS} from "lit"
 import xpStyle from 'xp.css/dist/XP.css?inline'
 import {query, queryAll, queryAssignedElements} from "lit/decorators.js";
-import {EpkToolbar} from "./ui/toolbar.ts";
+import {Win32Toolbar} from "./ui/toolbar.ts";
 import {closeWindowEvent} from "../lib/events.ts";
 import type {Dimensions} from "./window.ts";
 import type {AbstractConstructor, Constructor} from "../lib/lang.ts";
-import type {EpkIcon} from "./icon.ts";
-import type {EpkDialog} from "./apps/dialog/dialog.ts";
+import type {Win32Icon} from "./icon.ts";
+import type {Win32DialogType} from "./apps/dialog/dialog.ts";
 
-export type EpkAppConstructor = AbstractConstructor<EpkApp>
+export type Win32AppConstructor = AbstractConstructor<Win32App>
 
 export const APP_DEFAULT_MINIMUM_HEIGHT = 128
 export const APP_DEFAULT_MINIMUM_WIDTH = 128
 
-export abstract class EpkApp extends LitElement {
+export abstract class Win32App extends LitElement {
   static styles = [
     unsafeCSS(xpStyle),
     css`
+      #toolbar {
+        z-index: 10000;
+      }
+
       .app {
         display: flex;
         flex-direction: column;
@@ -38,21 +42,17 @@ export abstract class EpkApp extends LitElement {
         &.spacer {
           width: 40%;
         }
-      }
-
-      epk-toolbar {
-        z-index: 10000;
       }`
   ]
 
   @query('#toolbar')
-  toolbar?: EpkToolbar
+  toolbar?: Win32Toolbar
 
-  @queryAll('.epk-icon')
-  shadowDomIcons?: EpkIcon[]
+  @queryAll('.win32-icon')
+  shadowDomIcons?: Win32Icon[]
 
-  @queryAssignedElements({selector: '.epk-icon', flatten: true})
-  lightDomIcons?: EpkIcon[]
+  @queryAssignedElements({selector: '.win32-icon', flatten: true})
+  lightDomIcons?: Win32Icon[]
 
   abstract windowTitle: string
   abstract windowIcon: string | null
@@ -63,7 +63,7 @@ export abstract class EpkApp extends LitElement {
     return this.appId
   }
 
-  getContainedIcons(): EpkIcon[] {
+  getContainedIcons(): Win32Icon[] {
     return [...(this.shadowDomIcons || []), ...(this.lightDomIcons || [])]
   }
 
@@ -79,7 +79,7 @@ export abstract class EpkApp extends LitElement {
     this.toolbar?.closeAll()
   }
 
-  spawnDialog<T>(DialogApp: Constructor<EpkDialog<T>>): EpkDialog<T> {
+  spawnDialog<T>(DialogApp: Constructor<Win32DialogType<T>>): Win32DialogType<T> {
     const dialog = new DialogApp()
     dialog.delegatingAppId = this.getAppId()
     return dialog

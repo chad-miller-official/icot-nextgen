@@ -9,13 +9,13 @@ import {
   linkNodeToIcon,
   LinkNodeType
 } from "../../../lib/fs.ts";
-import {EpkIcon, IconViewMode} from "../../icon.ts";
+import {IconViewMode, Win32Icon} from "../../icon.ts";
 import {filePickedEvent} from "../../../lib/events.ts";
-import {EpkApp} from "../../app.ts";
+import {Win32App} from "../../app.ts";
 import {PathStack} from "../../../lib/path-stack.ts";
 import {EXTENDED_UI_STYLE} from "../../ui/styles.ts";
 import {DEFAULT_WINDOW_ICON, FileViewer} from "../common/file-viewer.ts";
-import {Dialog} from "./dialog.ts";
+import {Win32Dialog} from "./dialog.ts";
 import {playSound, SystemSound} from "../../../lib/os.ts";
 import type {Dimensions} from "../../window.ts";
 
@@ -30,9 +30,9 @@ export interface FilePickedHandler {
 }
 
 @customElement('file-picker')
-export class FilePicker extends Dialog(FileViewer(EpkApp)) {
+export class FilePicker extends Win32Dialog(FileViewer(Win32App)) {
   static styles = [
-    ...EpkApp.styles,
+    ...Win32App.styles,
     EXTENDED_UI_STYLE,
     css`
       #backButton, #upButton {
@@ -199,7 +199,7 @@ export class FilePicker extends Dialog(FileViewer(EpkApp)) {
     super.close()
   }
 
-  private buildIcon(path: LinkNode): EpkIcon {
+  private buildIcon(path: LinkNode): Win32Icon {
     const icon = linkNodeToIcon(path)
 
     icon.viewMode = IconViewMode.List
@@ -215,8 +215,8 @@ export class FilePicker extends Dialog(FileViewer(EpkApp)) {
   protected handleClick(event: Event): void {
     super.handleClick(event)
 
-    if (event.target instanceof EpkIcon) {
-      this.selectedFileLinkNode = (event.target as EpkIcon).fileLinkNode
+    if (event.target instanceof Win32Icon) {
+      this.selectedFileLinkNode = (event.target as Win32Icon).fileLinkNode
     } else if (event.target === this.fileExplorer) {
       this.selectedFileLinkNode = undefined
     }

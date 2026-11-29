@@ -1,13 +1,13 @@
 import {customElement, property, query} from "lit/decorators.js"
-import {EpkApp} from "../../app.ts"
+import {Win32App} from "../../app.ts"
 import {css, html, nothing} from "lit";
-import {Dialog} from "./dialog.ts";
+import {Win32Dialog} from "./dialog.ts";
 import type {Dimensions} from "../../window.ts";
 
-@customElement('epk-alert')
-export class EpkAlert extends Dialog(EpkApp) {
+@customElement('win32-alert')
+export class Win32Alert extends Win32Dialog(Win32App) {
   static styles = [
-    ...EpkApp.styles,
+    ...Win32App.styles,
     css`
       .alert {
         align-items: center;

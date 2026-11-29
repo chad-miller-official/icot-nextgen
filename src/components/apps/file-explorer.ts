@@ -1,4 +1,4 @@
-import {type EpkIcon, IconViewMode} from "../icon.ts";
+import {IconViewMode, type Win32Icon} from "../icon.ts";
 import {customElement, property, query, queryAll, state} from "lit/decorators.js";
 import {css, html, nothing, type TemplateResult} from "lit";
 import {
@@ -167,8 +167,8 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   @queryAll('th')
   headers!: HTMLTableCellElement[]
 
-  @queryAll('.epk-icon')
-  icons!: EpkIcon[]
+  @queryAll('.win32-icon')
+  icons!: Win32Icon[]
 
   @property({type: String})
   windowIcon = DEFAULT_WINDOW_ICON
@@ -189,7 +189,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   tree?: object
 
   private treeOpenPaths: { [path: string]: boolean } = {}
-  private selectedIcon?: EpkIcon
+  private selectedIcon?: Win32Icon
 
   protected toolbarSpec: ToolbarMenu[] = [
     {
@@ -430,7 +430,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
     }
   }
 
-  private buildIcon(path: LinkNode): EpkIcon {
+  private buildIcon(path: LinkNode): Win32Icon {
     const icon = linkNodeToIcon(path)
 
     if (icon instanceof GalleryIcon) {
@@ -525,7 +525,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   private getFallbackContent(text: string): TemplateResult<1> {
     return html`
       <div class="app" @click="${super.handleClick}">
-        <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></epk-toolbar>
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></win32-toolbar>
         <div class="content">
           <div class="navigation">
             <button type="button" class="tool-button" disabled>

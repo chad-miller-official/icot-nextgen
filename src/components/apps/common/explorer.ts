@@ -1,5 +1,5 @@
 import {css, html, type TemplateResult} from "lit";
-import {EpkApp} from "../../app.ts";
+import {Win32App} from "../../app.ts";
 import {type ToolbarMenu, type ToolbarMenuItem, ToolbarUiElement} from "../../ui/toolbar.ts";
 import {styleMap} from "lit/directives/style-map.js";
 import {property, query, state} from "lit/decorators.js";
@@ -12,9 +12,9 @@ import type {Interactable} from "@interactjs/types";
 import interact from "interactjs";
 import type {DragEvent} from "@interactjs/actions/drag/plugin";
 
-export abstract class Explorer<T> extends EpkApp {
+export abstract class Explorer<T> extends Win32App {
   static styles = [
-    ...EpkApp.styles,
+    ...Win32App.styles,
     EXTENDED_UI_STYLE,
     css`
       @layer sidebar, hidden;
@@ -184,7 +184,7 @@ export abstract class Explorer<T> extends EpkApp {
     }
   }
 
-  protected toolbarHelpMenu<T extends EpkApp>(aboutName: string, aboutApp: () => T) {
+  protected toolbarHelpMenu<T extends Win32App>(aboutName: string, aboutApp: () => T) {
     return {
       text: 'Help',
       items: [
@@ -277,7 +277,7 @@ export abstract class Explorer<T> extends EpkApp {
 
     return html`
       <div class="app" @click="${this.handleClick}">
-        <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></epk-toolbar>
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></win32-toolbar>
         <div class="content">
           <div class="navigation ${this.showStandardButtons ? '' : 'hidden'}">
             <button type="button" class="tool-button" ?disabled="${!this.pathStack.canGoBack()}"

@@ -1,6 +1,6 @@
 import {customElement, property, query, state} from "lit/decorators.js";
 import {css, html} from "lit";
-import {EpkApp} from "../app.ts";
+import {Win32App} from "../app.ts";
 import {closeWindowEvent, launchEvent, type WindowProperties, windowPropertyChangeEvent} from "../../lib/events.ts";
 import {styleMap} from "lit/directives/style-map.js";
 import interact from "interactjs";
@@ -23,9 +23,9 @@ enum PlayerState {
 }
 
 @customElement('media-player')
-export class MediaPlayer extends EpkApp implements FilePickedHandler {
+export class MediaPlayer extends Win32App implements FilePickedHandler {
   static styles = [
-    ...EpkApp.styles,
+    ...Win32App.styles,
     OLD_UI_STYLE,
     css`
       #progressBar {
@@ -420,7 +420,7 @@ export class MediaPlayer extends EpkApp implements FilePickedHandler {
 
     return html`
       <div class="app" @click="${this.handleClick}">
-        <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
         <div class="content">
           ${playerElement}
           <div class="timeline">

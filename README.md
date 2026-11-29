@@ -1,12 +1,8 @@
-# Living EPK
+# Is Chad On Tour Dot Com
 
 ## What it is
 
-This is a place that serves as:
-
-* My personal home page
-* An EPK for my bands
-* A perpetually updated repository of personal media related to both of the above
+This is my personal home page.
 
 ## How this whole thing works
 
@@ -136,32 +132,28 @@ The Application has a robust API for defining your own applications and how they
 
 ## Defining an application
 
-1. Define two string properties: `windowTitle` and `windowIcon`, for the title and icon that the
-   containing window
-   should have. Set sensible defaults for both. Keep the icon file in `/public/img/`.
+1. All applications must extend the base `Win32App` class.
 
 ```typescript
-@property({type: String})
-windowTitle = 'My App'
-
-@property({type: String})
-windowIcon = '/img/my-app.ico'
+@customElement('my-application')
+class MyApplication extends Win32App {
+  // ...
+}
 ```
 
-2. Begin with a `div` with `app` as its class.
+2. In its `render()` method: begin with a `div` with `app` as its class. Give it the default click handler.
 
 ```html
-<div class="app">
-</div>
+render() {
+  return html`
+    <div class="app" @click="${this.handleClick}">
+      <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
+    </div>`
+}
 ```
 
-3. (OPTIONAL) If the app should have a toolbar, put an `epk-toolbar` at the top with `toolbar` as
-   its `id`. Don't forget
-   to give
-   it a `.toolbarSpec` property, and give your `div.app` element the base `EpkApp.handleClick()` as
-   its click handler (or override it with your own, but make sure the supermethod is called too).
-
-Example 1:
+3. (OPTIONAL) If the app should have a toolbar, put a `win32-toolbar` at the top with `toolbar` as
+   its `id`. Don't forget to give it a `.toolbarSpec` property.
 
 ```typescript
 const toolbarSpec: ToolbarSpec[] = [
@@ -172,35 +164,37 @@ const toolbarSpec: ToolbarSpec[] = [
 
 // ...
 
-handleClick(event: Event) {
-  super.handleClick(event)
-  // Additional click-handling logic
+render() {
+  return html`
+    <div class="app" @click="${this.handleClick}">
+      <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
+    </div>`
 }
-```
-
-```html
-<div class="app" @click="${this.handleClick}">
-  <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
-</div>
 ```
 
 4. Define the content. Give it `content` as its class.
 
 ```html
-<div class="app">
-  <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
+// ...
+
+<div class="app" @click="${this.handleClick}">
+  <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
   <div class="content">
     <p>Hello, world!</p>
   </div>
 </div>
+
+// ...
 ```
 
-5. (OPTIONAL) Give it a status
-   bar [as specified in the docs for XP.css](https://botoxparty.github.io/XP.css/#status-bar).
+5. (OPTIONAL) Give it a status bar
+   [as specified in the docs for XP.css](https://botoxparty.github.io/XP.css/#status-bar).
 
 ```html
-<div class="app">
-  <epk-toolbar class="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
+// ...
+
+<div class="app" @click="${this.handleClick}">
+  <win32-toolbar class="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
   <div class="content">
     <p>Hello, world!</p>
   </div>
@@ -208,6 +202,8 @@ handleClick(event: Event) {
     <p class="status-bar-field">Hi!</p>
   </div>
 </div>
+
+// ...
 ```
 
 That's it!

@@ -12,8 +12,8 @@ import {
 } from "../lib/events.ts";
 
 import xpStyle from 'xp.css/dist/XP.css?inline'
-import type {EpkApp} from "./app.ts";
-import type {EpkDesktop} from "./desktop.ts";
+import type {Win32App} from "./app.ts";
+import type {Win32Desktop} from "./desktop.ts";
 import {playSound, SystemSound} from "../lib/os.ts";
 import {classMap} from "lit/directives/class-map.js";
 
@@ -61,8 +61,8 @@ export enum WindowState {
   Fullscreen,
 }
 
-@customElement('epk-window')
-export class EpkWindow extends LitElement {
+@customElement('win32-window')
+export class Win32Window extends LitElement {
   static instanceCount = 0
   static lastAppPositions = new Map<string, Position>()
 
@@ -181,8 +181,8 @@ export class EpkWindow extends LitElement {
   @query('.window-wrapper')
   windowWrapper!: HTMLElement
 
-  @queryAssignedElements({selector: '.epk-app'})
-  app!: EpkApp[]
+  @queryAssignedElements({selector: '.win32-app'})
+  app!: Win32App[]
 
   @property({type: Number})
   disallowFlags: WindowRestriction = WindowRestriction.AllowAll
@@ -269,13 +269,13 @@ export class EpkWindow extends LitElement {
 
     this.resetInteract()
     loaderObserver.observe(this.window)
-    EpkWindow.instanceCount++
+    Win32Window.instanceCount++
   }
 
   disconnectedCallback() {
     super.disconnectedCallback()
     this.interact?.unset()
-    EpkWindow.instanceCount--
+    Win32Window.instanceCount--
   }
 
   private resetLocation(overrideX?: string, overrideY?: string): void {
@@ -385,7 +385,7 @@ export class EpkWindow extends LitElement {
     }
   }
 
-  getApp(): EpkApp {
+  getApp(): Win32App {
     return this.app[0]
   }
 
@@ -398,7 +398,7 @@ export class EpkWindow extends LitElement {
   }
 
   private checkBlockingDialog(event: Event): boolean {
-    const desktop = this.parentElement as EpkDesktop
+    const desktop = this.parentElement as Win32Desktop
 
     const blockingDialogWindow = desktop.windows.filter(w =>
       w !== this && 'delegatingAppId' in w.getApp()
@@ -450,7 +450,7 @@ export class EpkWindow extends LitElement {
     const positionTrackingName = this.getApp().getPositionTrackingName()
 
     if (positionTrackingName) {
-      EpkWindow.lastAppPositions.set(positionTrackingName, {
+      Win32Window.lastAppPositions.set(positionTrackingName, {
         location: this.location!,
         size: {
           width: this.size!.width!,

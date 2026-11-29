@@ -1,7 +1,7 @@
 import {customElement, property, query, state} from "lit/decorators.js";
 import {css, html, nothing} from "lit";
 import {Task} from "@lit/task";
-import {EpkApp} from "../app.ts";
+import {Win32App} from "../app.ts";
 import dayjs from "dayjs";
 import {closeWindowEvent, launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
 import {AppAbout} from "./dialog/about.ts";
@@ -12,9 +12,9 @@ import {WindowRestriction} from "../window.ts";
 import {alertDialog} from "../../lib/os.ts";
 
 @customElement('notepad-app')
-export class Notepad extends EpkApp implements FilePickedHandler {
+export class Notepad extends Win32App implements FilePickedHandler {
   static styles = [
-    ...EpkApp.styles,
+    ...Win32App.styles,
     css`
       #notepad {
         font-family: monospace;
@@ -229,7 +229,7 @@ export class Notepad extends EpkApp implements FilePickedHandler {
   private getFallbackContent(text: string) {
     return html`
       <div class="app" @click="${this.handleClick}">
-        <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
         <div class="content">${text}</div>
         <div class="status-bar">
           <p class="status-bar-field spacer"></p>
@@ -243,7 +243,7 @@ export class Notepad extends EpkApp implements FilePickedHandler {
       pending: () => this.getFallbackContent('Loading'),
       complete: (textValue) => html`
         <div class="app" @click="${this.handleClick}">
-          <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
+          <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
           <textarea id="notepad" class="content" wrap="off" .value="${textValue}"
                     @click="${this.calculatePosition}"
                     @keyup="${this.calculatePosition}"></textarea>

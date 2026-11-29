@@ -2,7 +2,7 @@ import {MediaIcon} from "../components/icons/media-icon.ts";
 import {InternetExplorerIcon} from "../components/icons/internet-explorer-icon.ts";
 import {GalleryIcon} from "../components/icons/gallery-icon.ts";
 import {PlainTextIcon} from "../components/icons/plaintext-icon.ts";
-import {EpkIcon, type IconGraphic} from "../components/icon.ts";
+import {type IconGraphic, Win32Icon} from "../components/icon.ts";
 import {type DBSchema, type IDBPDatabase, openDB} from "idb";
 import {FileExplorerIcon} from "../components/icons/file-explorer-icon.ts";
 import {UnknownIcon} from "../components/icons/unknown-icon.ts";
@@ -198,9 +198,9 @@ export function getFolderLinkNodes(folderNode: FolderNode): LinkNode[] {
   return folderNode.links.filter(f => f.type === LinkNodeType.Folder)
 }
 
-export function linkNodeToIcon(linkNode: LinkNode): EpkIcon {
+export function linkNodeToIcon(linkNode: LinkNode): Win32Icon {
   const title = getLinkName(linkNode)
-  let icon: EpkIcon
+  let icon: Win32Icon
 
   if (linkNode.type === LinkNodeType.File) {
     const extension = getFileExtension(linkNode)
@@ -252,7 +252,7 @@ export function linkNodeToIcon(linkNode: LinkNode): EpkIcon {
   }
 
   icon.innerText = title
-  icon.classList.add('epk-icon')
+  icon.classList.add('win32-icon')
 
   return icon
 }

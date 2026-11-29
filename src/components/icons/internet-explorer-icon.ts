@@ -1,10 +1,10 @@
-import {EpkIcon} from "../icon.ts";
+import {Win32Icon} from "../icon.ts";
 import {customElement} from "lit/decorators.js";
 import {InternetExplorer} from "../apps/internet-explorer.ts";
-import type {EpkApp} from "../app.ts";
+import type {Win32App} from "../app.ts";
 
 @customElement('internet-explorer-icon')
-export class InternetExplorerIcon extends EpkIcon {
+export class InternetExplorerIcon extends Win32Icon {
   icon = {
     small: '/img/icons/small/internet-explorer.ico', // TODO change to actual small icon
     large: '/img/icons/html-file.ico',
@@ -19,7 +19,7 @@ export class InternetExplorerIcon extends EpkIcon {
     }
   }
 
-  getAppInstance(): EpkApp {
+  getAppInstance(): Win32App {
     const internetExplorer = new InternetExplorer()
 
     if (this.fileLinkNode) {

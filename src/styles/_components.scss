@@ -1,9 +1,9 @@
-.epk-app {
+.win32-app {
   display: block;
   height: 100%;
 }
 
-epk-window {
+.win32-window {
   position: fixed;
 
   &.no-interact {

@@ -2,7 +2,7 @@ import {property, state} from "lit/decorators.js";
 import {styleMap} from "lit/directives/style-map.js";
 import {css, type CSSResultGroup, html, LitElement} from "lit";
 import {type Launch, launchEvent} from "../lib/events.ts";
-import type {EpkApp} from "./app.ts";
+import type {Win32App} from "./app.ts";
 import type {LinkNode} from "../lib/fs.ts";
 
 export type IconGraphic = {
@@ -15,7 +15,7 @@ export enum IconViewMode {
   List = 'list',
 }
 
-export abstract class EpkIcon extends LitElement {
+export abstract class Win32Icon extends LitElement {
   static styles: CSSResultGroup = css`
     .filter {
       display: none;
@@ -101,7 +101,7 @@ export abstract class EpkIcon extends LitElement {
   @state()
   selected = false
 
-  abstract getAppInstance(): EpkApp
+  abstract getAppInstance(): Win32App
 
   getLaunchOptions(): Omit<Launch, 'init'> {
     return {}

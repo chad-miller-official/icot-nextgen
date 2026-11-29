@@ -5,7 +5,7 @@ import {type ToolbarMenu, type ToolbarMenuItem, ToolbarUiElement} from "../ui/to
 import {type LinkNode, loadFolderNode} from "../../lib/fs.ts";
 import {alertDialog, playSound, SystemSound, warnDialog} from "../../lib/os.ts";
 import {Explorer} from "./common/explorer.ts";
-import {WindowState, type Dimensions} from "../window.ts";
+import {type Dimensions, WindowState} from "../window.ts";
 import {InternetExplorerAbout} from "./dialog/ie-about.ts";
 
 const COOKIE_EXPERIMENTAL_WARNING = 'quietIeExperimentalWarning'

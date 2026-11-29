@@ -1,12 +1,12 @@
-import type {EpkApp} from "../components/app.ts";
+import type {Win32App} from "../components/app.ts";
 import type {LinkNode} from "./fs.ts";
-import type {EpkWindow} from "../components/window.ts";
+import type {Win32Window} from "../components/window.ts";
 import type {Dimensions, Point} from "@interactjs/core/types";
 
 export const LAUNCH_EVENT = 'launch'
 
 export type Launch = {
-  init: () => EpkApp,
+  init: () => Win32App,
   size?: Partial<Dimensions>,
   location?: Partial<Point> | 'center',
   disallowFlags?: number,
@@ -43,7 +43,7 @@ export function closeWindowEvent(): CustomEvent {
 }
 
 export const WINDOW_PROPERTY_CHANGE_EVENT = 'window-property-change'
-export type WindowProperties = Partial<Pick<EpkWindow, 'title' | 'size' | 'disallowFlags' | 'state' | 'thumbnail'>>
+export type WindowProperties = Partial<Pick<Win32Window, 'title' | 'size' | 'disallowFlags' | 'state' | 'thumbnail'>>
 
 export function windowPropertyChangeEvent(props: WindowProperties): CustomEvent<WindowProperties> {
   return new CustomEvent<WindowProperties>(WINDOW_PROPERTY_CHANGE_EVENT, {

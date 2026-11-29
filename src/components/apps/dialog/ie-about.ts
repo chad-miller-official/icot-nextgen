@@ -1,14 +1,14 @@
 import {customElement, property} from "lit/decorators.js";
-import {Dialog} from "./dialog.ts";
-import {EpkApp} from "../../app.ts";
+import {Win32Dialog} from "./dialog.ts";
+import {Win32App} from "../../app.ts";
 import {css, html} from "lit";
 import {launchEvent} from "../../../lib/events.ts";
 import {InternetExplorer} from "../internet-explorer.ts";
 
 @customElement('internet-explorer-about')
-export class InternetExplorerAbout extends Dialog(EpkApp) {
+export class InternetExplorerAbout extends Win32Dialog(Win32App) {
   static styles = [
-    ...EpkApp.styles,
+    ...Win32App.styles,
     css`
       .app {
         background-color: #ffffff;

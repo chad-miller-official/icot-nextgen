@@ -29,8 +29,8 @@ export type ToolbarMenu = {
   selectedStyle?: ToolbarSelectionStyle,
 }
 
-@customElement('epk-toolbar')
-export class EpkToolbar extends LitElement {
+@customElement('win32-toolbar')
+export class Win32Toolbar extends LitElement {
   static styles = [
     unsafeCSS(xpStyle),
     css`
