@@ -3,7 +3,10 @@ import {Notepad} from "./components/apps/notepad.ts";
 import {initDb, LinkNodeType} from "./lib/fs.ts";
 
 document.addEventListener('DOMContentLoaded', async () => {
-  initDb().then(() => {
+  Promise.all([
+    initDb(),
+    new Promise<void>(resolve => setTimeout(() => resolve(), 2000))
+  ]).then(() => {
     const splash = document.querySelector('#splash') as HTMLDivElement
     splash.classList.add('hidden')
   })

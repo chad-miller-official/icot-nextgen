@@ -111,10 +111,6 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
         margin: 2px;
       }
 
-      .hidden {
-        display: none !important; // Override display: flex in #sidebar rule in explorer.ts
-      }
-
       .loading-text {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -138,6 +134,11 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
         &.loading-bar {
           max-width: fit-content;
         }
+      }
+
+      .website-wrapper {
+        display: flex;
+        flex-grow: 1;
       }
 
       iframe {
@@ -296,13 +297,15 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
   ]
 
   firstUpdated() {
+    super.firstUpdated()
+
     this.frame.addEventListener('load', () => {
       this.isLoading = false
       this.getFrameDocument()?.addEventListener('click', () => this.dispatchEvent(activeWindowChangeEvent()))
     })
 
     window.addEventListener('blur', () => {
-      if (this.shadowRoot?.activeElement === this.frame) {
+      if ('activeElement' in this.renderRoot && this.renderRoot.activeElement === this.frame) {
         this.closeToolbar()
       }
     })
@@ -402,7 +405,9 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
 
   protected getMainContent() {
     return html`
-      <iframe src="${this.getTruePath(false)}"></iframe>`
+      <div class="website-wrapper">
+        <iframe src="${this.getTruePath(false)}"></iframe>
+      </div>`
   }
 
   protected getStatusBarFields() {

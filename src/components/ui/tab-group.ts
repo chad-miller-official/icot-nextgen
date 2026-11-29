@@ -40,13 +40,11 @@ export class TabGroup extends LitElement {
       .forEach(tab => tab.ariaSelected = "false")
 
     const targetId = targetTab.getAttribute('aria-controls')
-
-    const tabPanels = Array.from(this.shadowRoot!.querySelectorAll('article[role=tabpanel]'))
-    const targetTabPanel = tabPanels.find(panel => panel.id === targetId)!
+    const targetTabPanel = this.panels.find(panel => panel.id === targetId)!
 
     targetTabPanel.removeAttribute('hidden')
 
-    tabPanels
+    this.panels
       .filter(panel => panel !== targetTabPanel)
       .forEach(panel => panel.setAttribute('hidden', 'hidden'))
   }

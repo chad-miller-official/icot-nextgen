@@ -17,7 +17,9 @@ export default defineConfig({
     cssMinify: 'esbuild',
     minify: 'terser',
     terserOptions: {
-      toplevel: true,
+      mangle: {
+        toplevel: true,
+      },
     },
   },
 })

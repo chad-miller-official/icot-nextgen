@@ -29,6 +29,7 @@ export abstract class EpkIcon extends LitElement {
       display: flex;
       font-family: "Pixelated MS Sans Serif", Arial;
       font-size: 11px;
+      touch-action: manipulation;
       user-select: none;
     }
 

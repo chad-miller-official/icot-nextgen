@@ -23,9 +23,9 @@ export class EpkDesktop extends LitElement {
       background-size: cover;
       box-sizing: border-box;
       display: flex;
-      height: 100vh;
+      height: 100dvh;
       padding: 16px 8px;
-      width: 100vw;
+      width: 100dvw;
     }
 
     slot[name=icons] {

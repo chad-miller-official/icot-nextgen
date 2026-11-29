@@ -8,12 +8,31 @@ import {EXTENDED_UI_STYLE} from "../../ui/styles.ts";
 import {closeWindowEvent, launchEvent} from "../../../lib/events.ts";
 import {WindowRestriction} from "../../window.ts";
 import {playSound, SystemSound} from "../../../lib/os.ts";
+import type {Interactable} from "@interactjs/types";
+import interact from "interactjs";
+import type {DragEvent} from "@interactjs/actions/drag/plugin";
 
 export abstract class Explorer<T> extends EpkApp {
   static styles = [
     ...EpkApp.styles,
     EXTENDED_UI_STYLE,
     css`
+      @layer sidebar, hidden;
+
+      @layer hidden {
+        .hidden {
+          display: none;
+        }
+      }
+
+      @layer sidebar {
+        #sidebar {
+          display: flex;
+          flex-direction: column;
+          min-width: 12ch;
+        }
+      }
+
       #closeButton {
         height: 18px;
         width: 18px;
@@ -25,12 +44,6 @@ export abstract class Explorer<T> extends EpkApp {
 
       #pathInput {
         flex-grow: 1;
-      }
-
-      #sidebar {
-        display: flex;
-        flex-direction: column;
-        min-width: 12ch;
       }
 
       .address {
@@ -73,10 +86,6 @@ export abstract class Explorer<T> extends EpkApp {
         background-color: #eee9d5;
         cursor: col-resize;
         width: 5px;
-      }
-
-      .hidden {
-        display: none;
       }
 
       .navigation {
@@ -125,6 +134,7 @@ export abstract class Explorer<T> extends EpkApp {
   showSidebar = false
 
   protected pathStack = new PathStack<T>()
+  private sidebarInteractable?: Interactable
 
   protected toolbarCloseItem = {
     text: 'Close',
@@ -216,6 +226,27 @@ export abstract class Explorer<T> extends EpkApp {
     this.pathStack.push(this.path, true)
   }
 
+  firstUpdated() {
+    this.sidebarInteractable = interact('.explorer-divider')
+      .styleCursor(false)
+      .draggable({
+        startAxis: 'x',
+        lockAxis: 'x',
+        listeners: {
+          move: (event: DragEvent) => {
+            const newWidth = this.sidebar.offsetWidth + event.dx
+            this.sidebar.style.width = `${newWidth}px`
+            Explorer.sidebarWidth = newWidth
+          }
+        }
+      })
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback()
+    this.sidebarInteractable?.unset()
+  }
+
   getPositionTrackingName() {
     return 'explorer'
   }
@@ -235,27 +266,6 @@ export abstract class Explorer<T> extends EpkApp {
   private handlePathInputSubmit(event: SubmitEvent) {
     event.preventDefault()
     this.navigate(this.pathInput.value)
-  }
-
-  protected connectDividerDragListeners(handleMouseMove: (mouseMoveEvent: MouseEvent) => void) {
-    const handleMouseUp = () => {
-      document.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('mouseup', handleMouseUp)
-    }
-
-    document.addEventListener('mousemove', handleMouseMove)
-    document.addEventListener('mouseup', handleMouseUp)
-  }
-
-  private handlePrimaryDividerDrag(mouseDownEvent: MouseEvent) {
-    const startX = mouseDownEvent.clientX
-    const startWidth = this.sidebar.offsetWidth
-
-    this.connectDividerDragListeners((mouseMoveEvent: MouseEvent) => {
-      const deltaX = mouseMoveEvent.clientX - startX
-      Explorer.sidebarWidth = startWidth + deltaX
-      this.requestUpdate()
-    })
   }
 
   render() {
@@ -303,8 +313,7 @@ export abstract class Explorer<T> extends EpkApp {
               </div>
               ${this.getSidebarContent()}
             </div>
-            <div class="explorer-divider ${this.showSidebar ? '' : 'hidden'}"
-                 @mousedown="${this.handlePrimaryDividerDrag}"></div>
+            <div class="explorer-divider ${this.showSidebar ? '' : 'hidden'}"></div>
             ${this.getMainContent()}
           </div>
         </div>

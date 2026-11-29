@@ -1,9 +1,7 @@
 import {activeWindowChangeEvent} from "../../../lib/events.ts";
 import {type EpkAppConstructor} from "../../app.ts";
 
-export type EpkDialog<T> = {
-  delegatingAppId: string
-} & T
+export type EpkDialog<T> = { delegatingAppId: string } & T
 
 export function Dialog<T extends EpkAppConstructor>(Base: T) {
   abstract class DialogMixin extends Base {

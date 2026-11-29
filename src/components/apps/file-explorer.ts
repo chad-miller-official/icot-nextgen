@@ -23,6 +23,9 @@ import {DEFAULT_WINDOW_ICON, FileViewer} from "./common/file-viewer.ts";
 import type {Dimensions} from "../window.ts";
 import {until} from "lit/directives/until.js";
 import {styleMap} from "lit/directives/style-map.js";
+import type {Interactable} from "@interactjs/types";
+import interact from "interactjs";
+import type {DragEvent} from "@interactjs/actions/drag/plugin";
 
 const DEFAULT_TREE_ICON = '/img/explorer/folder-closed.png'
 const TH_PADDING = 15
@@ -135,6 +138,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
         }
 
         &.divider {
+          cursor: col-resize;
           padding: 0;
 
           div {
@@ -142,10 +146,6 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             height: 14px;
             margin: auto;
             width: 1px;
-          }
-
-          &:hover {
-            cursor: col-resize;
           }
         }
       }
@@ -269,6 +269,39 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
     })
   ]
 
+  private tableInteractable?: Interactable
+
+  firstUpdated() {
+    super.firstUpdated()
+
+    this.tableInteractable = interact('th.divider')
+      .styleCursor(false)
+      .draggable({
+        startAxis: 'x',
+        lockAxis: 'x',
+        listeners: {
+          move: (event: DragEvent) => {
+            const divider = event.target as HTMLElement
+
+            const precedingHeader = (divider.tagName.toLowerCase() === 'div'
+              ? divider.parentElement!.previousElementSibling
+              : divider.previousElementSibling) as HTMLTableCellElement
+
+            if (!precedingHeader) {
+              return
+            }
+
+            precedingHeader.style.width = `${precedingHeader.offsetWidth + event.dx - TH_PADDING}px`
+          }
+        }
+      })
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback()
+    this.tableInteractable?.unset()
+  }
+
   getMinimumDimensions(): Partial<Dimensions> {
     return {width: 256, height: 256}
   }
@@ -336,7 +369,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
                 @click="${(event: PointerEvent) => this.sortFiles(event.target as HTMLTableCellElement)}">
               File Name
             </th>
-            <th class="divider" @mousedown="${this.handleDividerDrag}">
+            <th class="divider">
               <div></div>
             </th>
             <th data-column="${SortColumn.Modified}"
@@ -487,26 +520,6 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
 
         break
     }
-  }
-
-  private handleDividerDrag(mouseDownEvent: MouseEvent): void {
-    const divider = mouseDownEvent.target as HTMLElement
-
-    const precedingHeader = (divider.tagName.toLowerCase() === 'div'
-      ? divider.parentElement!.previousElementSibling
-      : divider.previousElementSibling) as HTMLTableCellElement
-
-    if (!precedingHeader) {
-      return
-    }
-
-    const startX = mouseDownEvent.clientX
-    const startWidth = precedingHeader.offsetWidth
-
-    this.connectDividerDragListeners((mouseMoveEvent: MouseEvent) => {
-      const deltaX = mouseMoveEvent.clientX - startX
-      precedingHeader.style.width = `${startWidth + deltaX - TH_PADDING}px`
-    })
   }
 
   private getFallbackContent(text: string): TemplateResult<1> {

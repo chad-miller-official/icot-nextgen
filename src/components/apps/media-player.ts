@@ -36,7 +36,6 @@ export class MediaPlayer extends EpkApp implements FilePickedHandler {
 
       #slider {
         background-image: url("/img/media-player/slider.png");
-        cursor: default !important;
         height: 24px;
         position: absolute;
         top: -4px;
@@ -233,15 +232,15 @@ export class MediaPlayer extends EpkApp implements FilePickedHandler {
 
   firstUpdated() {
     this.interact = interact(this.slider)
-
-    this.interact.draggable({
-      listeners: {
-        move: this.handleSliderDrag.bind(this),
-        end: () => setTimeout(() => this.dragged = false, 50),
-      },
-      startAxis: 'x',
-      lockAxis: 'x',
-    })
+      .styleCursor(false)
+      .draggable({
+        listeners: {
+          move: this.handleSliderDrag.bind(this),
+          end: () => setTimeout(() => this.dragged = false, 50),
+        },
+        startAxis: 'x',
+        lockAxis: 'x',
+      })
   }
 
   disconnectedCallback() {

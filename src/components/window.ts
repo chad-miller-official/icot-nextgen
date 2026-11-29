@@ -82,10 +82,6 @@ export class EpkWindow extends LitElement {
       .title-bar {
         user-select: none;
 
-        &:hover {
-          cursor: default;
-        }
-
         &:not(.active) {
           filter: contrast(0.4) brightness(1.2);
         }
@@ -135,10 +131,10 @@ export class EpkWindow extends LitElement {
           border-top-left-radius: 0;
           border-top-right-radius: 0;
           box-shadow: initial;
-          height: 100vh;
+          height: 100dvh;
           left: 0;
           top: 0;
-          width: 100vw;
+          width: 100dvw;
         }
 
         &.minimized {
@@ -155,7 +151,7 @@ export class EpkWindow extends LitElement {
         width: calc(100% - 6px);
 
         &.fullscreen {
-          height: 100vh;
+          height: 100dvh;
           width: 100%;
         }
 
@@ -307,11 +303,11 @@ export class EpkWindow extends LitElement {
     }
 
     this.interact = interact(this.windowWrapper)
-
-    this.interact.draggable({
-      allowFrom: '.title-bar',
-      listeners: {move: this.handleDrag.bind(this)},
-    })
+      .styleCursor(false)
+      .draggable({
+        allowFrom: '.title-bar',
+        listeners: {move: this.handleDrag.bind(this)},
+      })
 
     const noHorizontalResize = this.disallowFlags & WindowRestriction.DisallowHorizontalResize
     const noVerticalResize = this.disallowFlags & WindowRestriction.DisallowVerticalResize
@@ -508,7 +504,7 @@ export class EpkWindow extends LitElement {
 
   private maximizeWindow(): void {
     this.resetLocation('0', '0')
-    this.resetSize('100vh', '100vw')
+    this.resetSize('100dvh', '100dvw')
     this.style.top = '0'
     this.style.left = '0'
   }
