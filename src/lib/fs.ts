@@ -6,6 +6,7 @@ import {EpkIcon, type IconGraphic} from "../components/icon.ts";
 import {type DBSchema, type IDBPDatabase, openDB} from "idb";
 import {FileExplorerIcon} from "../components/icons/file-explorer-icon.ts";
 import {UnknownIcon} from "../components/icons/unknown-icon.ts";
+import dayjs from "dayjs";
 
 export enum LinkNodeType {
   File = 'file',
@@ -101,7 +102,7 @@ export async function initDb() {
   ])
 }
 
-export async function loadFolderNode(path: string, signal?: AbortSignal): Promise<FolderNode> {
+export async function loadFolderNode(path: string, omitFileLinks: boolean = false): Promise<FolderNode> {
   path = path.replace(/\\?$/, '')
   const record = await idb.get('file-system', path)
 
@@ -130,8 +131,8 @@ export async function loadFolderNode(path: string, signal?: AbortSignal): Promis
   let fileLinks: LinkNode[] = []
   const filesJson = record.filesJson
 
-  if (filesJson) {
-    const filesResponse = await fetch(filesJson, {signal})
+  if (filesJson && !omitFileLinks) {
+    const filesResponse = await fetch(filesJson)
 
     if (!filesResponse.ok) {
       throw new Error(`Failed to load files data: ${record.filesJson}`)
@@ -179,13 +180,8 @@ export function getFileExtension(linkNode: LinkNode): string {
   return linkNode.physicalPath.split('.').pop() || ''
 }
 
-const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-US', {
-  dateStyle: 'full',
-  timeStyle: 'short',
-})
-
 export function getFormattedTimestamp(linkNode: LinkNode): string {
-  return DATE_TIME_FORMAT.format(linkNode.metadata?.timestamp)
+  return dayjs(linkNode.metadata?.timestamp).format('dddd, MMMM D, YYYY [at] h:mm A')
 }
 
 export function getParentFolderName(folderNode: FolderNode): string {

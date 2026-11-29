@@ -226,17 +226,21 @@ export class Notepad extends EpkApp implements FilePickedHandler {
     this.currentColumn = lines[lines.length - 1].length + 1
   }
 
+  private getFallbackContent(text: string) {
+    return html`
+      <div class="app" @click="${this.handleClick}">
+        <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
+        <div class="content">${text}</div>
+        <div class="status-bar">
+          <p class="status-bar-field spacer"></p>
+          <p class="status-bar-field">Ln 0, Col 0</p>
+        </div>
+      </div>`
+  }
+
   render() {
     return this.noteTask.render({
-      pending: () => html`
-        <div class="app" @click="${this.handleClick}">
-          <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
-          <div class="content">Loading...</div>
-          <div class="status-bar">
-            <p class="status-bar-field spacer"></p>
-            <p class="status-bar-field">Ln 0, Col 0</p>
-          </div>
-        </div>`,
+      pending: () => this.getFallbackContent('Loading'),
       complete: (textValue) => html`
         <div class="app" @click="${this.handleClick}">
           <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
@@ -249,15 +253,7 @@ export class Notepad extends EpkApp implements FilePickedHandler {
               <p class="status-bar-field">Ln ${this.currentLine}, Col ${this.currentColumn}</p>
             </div>` : nothing}
         </div>`,
-      error: () => html`
-        <div class="app" @click="${this.handleClick}">
-          <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></epk-toolbar>
-          <div class="content">Error</div>
-          <div class="status-bar">
-            <p class="status-bar-field spacer"></p>
-            <p class="status-bar-field">Ln 0, Col 0</p>
-          </div>
-        </div>`,
+      error: () => this.getFallbackContent('Error'),
     })
   }
 }

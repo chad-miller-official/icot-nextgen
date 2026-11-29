@@ -88,9 +88,8 @@ export abstract class EpkApp extends LitElement {
   protected handleClick(event: Event): void {
     if (event.target !== this.toolbar) {
       this.closeToolbar()
+      this.getContainedIcons().filter(i => i !== event.target).forEach(i => i.deselect())
     }
-
-    this.getContainedIcons().filter(i => i !== event.target).forEach(i => i.deselect())
   }
 
   close(..._: any[]): void {

@@ -1,22 +1,12 @@
-import 'xp.css/dist/XP.css'
-
-import './components/desktop.ts'
-import './components/icon.ts'
-import './components/ui/toolbar.ts'
-import './components/window.ts'
-
-import './components/icons/file-explorer-icon.ts'
-import './components/icons/internet-explorer-icon.ts'
-import './components/icons/media-icon.ts'
-import './components/icons/plaintext-icon.ts'
-
 import {launchEvent} from "./lib/events.ts";
-
 import {Notepad} from "./components/apps/notepad.ts";
 import {initDb, LinkNodeType} from "./lib/fs.ts";
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await initDb()
+  initDb().then(() => {
+    const splash = document.querySelector('#splash') as HTMLDivElement
+    splash.classList.add('hidden')
+  })
 
   document.querySelector('#desktop')!.dispatchEvent(
     launchEvent(
@@ -44,7 +34,4 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
     ),
   )
-
-  const splash = document.querySelector('#splash') as HTMLDivElement
-  splash.classList.add('hidden')
 })

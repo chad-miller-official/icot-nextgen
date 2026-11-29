@@ -1,5 +1,5 @@
 import {customElement, property, query, state} from "lit/decorators.js";
-import {css, html} from "lit";
+import {css, html, type TemplateResult} from "lit";
 import {
   type FolderNode,
   getFileLinkNodes,
@@ -189,7 +189,7 @@ export class FilePicker extends Dialog(FileViewer(EpkApp)) {
   }
 
   close(): void {
-    if (this.delegatingAppId && this.selectedFileLinkNode) {
+    if (this.delegatingAppId && this.selectedFileLinkNode?.type === LinkNodeType.File) {
       this.dispatchEvent(filePickedEvent({
         targetAppId: this.delegatingAppId,
         fileLinkNode: this.selectedFileLinkNode,
@@ -248,67 +248,71 @@ export class FilePicker extends Dialog(FileViewer(EpkApp)) {
     this.close()
   }
 
+  private getFallbackContent(text: string): TemplateResult<1> {
+    return html`
+      <div class="app" @click="${super.handleClick}">
+        <div class="content">
+          <div class="viewport">
+            <div class="look-in">Look in:</div>
+            <div class="navigation">
+              <div class="address-bar">
+                <img src="${this.folderNode?.metadata?.icon?.small || DEFAULT_WINDOW_ICON}"/>
+                <input id="pathInput" type="text"/>
+              </div>
+              <button type="submit" id="goButton" class="tool-button" disabled>
+                <img src="/img/explorer/go.png"/>
+                <span>Go</span>
+              </button>
+              <div class="divider"></div>
+              <button type="button" id="backButton" class="tool-button" disabled>
+                <img src="/img/explorer/back.png"/>
+              </button>
+              <button type="button" id="upButton" class="tool-button" disabled>
+                <img src="/img/file-explorer/up.png"/>
+              </button>
+            </div>
+            <div class="shortcuts">
+              <button type="button" class="tool-button" disabled>
+                <img src="/img/icons/file-explorer.ico"/>
+                <span>My Documents</span>
+              </button>
+              <button type="button" class="tool-button" disabled>
+                <img src="/img/icons/my-pictures.ico"/>
+                <span>My Pictures</span>
+              </button>
+              <button type="button" class="tool-button" disabled>
+                <img src="/img/icons/my-music.ico"/>
+                <span>My Music</span>
+              </button>
+              <button type="button" class="tool-button" disabled>
+                <img src="/img/icons/my-videos.ico"/>
+                <span>My Videos</span>
+              </button>
+            </div>
+            <div class="file-explorer-container">
+              <div id="fileExplorer">${text}</div>
+            </div>
+            <div class="controls">
+              <span>File name:</span>
+              <input type="text" readonly/>
+              <button type="button" disabled>Open</button>
+              <span>Files of type:</span>
+              <select disabled>
+                <option value=".*">All Files</option>
+                ${this.fileTypeFilters?.map(filter => html`
+                  <option value="${filter.regex}" ?selected="${filter.selected}">
+                    ${filter.label}
+                  </option>`)}
+              </select>
+              <button type="button" @click="${this.close}">Cancel</button>
+            </div>
+          </div>
+        </div>`
+  }
+
   render() {
     return this.iconLoaderTask.render({
-      pending: () => html`
-        <div class="app" @click="${this.handleClick}">
-          <div class="content">
-            <div class="viewport">
-              <div class="look-in">Look in:</div>
-              <div class="navigation">
-                <div class="address-bar">
-                  <img src="${this.folderNode?.metadata?.icon?.small || DEFAULT_WINDOW_ICON}"/>
-                  <input id="pathInput" type="text"/>
-                </div>
-                <button type="submit" id="goButton" class="tool-button">
-                  <img src="/img/explorer/go.png"/>
-                  <span>Go</span>
-                </button>
-                <div class="divider"></div>
-                <button type="button" id="backButton" class="tool-button" disabled>
-                  <img src="/img/explorer/back.png"/>
-                </button>
-                <button type="button" id="upButton" class="tool-button" disabled>
-                  <img src="/img/file-explorer/up.png"/>
-                </button>
-              </div>
-              <div class="shortcuts">
-                <button type="button" class="tool-button" disabled>
-                  <img src="/img/icons/file-explorer.ico"/>
-                  <span>My Documents</span>
-                </button>
-                <button type="button" class="tool-button" disabled>
-                  <img src="/img/icons/my-pictures.ico"/>
-                  <span>My Pictures</span>
-                </button>
-                <button type="button" class="tool-button" disabled>
-                  <img src="/img/icons/my-music.ico"/>
-                  <span>My Music</span>
-                </button>
-                <button type="button" class="tool-button" disabled>
-                  <img src="/img/icons/my-videos.ico"/>
-                  <span>My Videos</span>
-                </button>
-              </div>
-              <div class="file-explorer-container">
-                <div id="fileExplorer">Loading...</div>
-              </div>
-              <div class="controls">
-                <span>File name:</span>
-                <input type="text" readonly/>
-                <button type="button">Open</button>
-                <span>Files of type:</span>
-                <select>
-                  <option value=".*">All Files</option>
-                  ${this.fileTypeFilters?.map(filter => html`
-                    <option value="${filter.regex}" ?selected="${filter.selected}">
-                      ${filter.label}
-                    </option>`)}
-                </select>
-                <button type="button">Cancel</button>
-              </div>
-            </div>
-          </div>`,
+      pending: () => this.getFallbackContent('Loading'),
       complete: (folderNode: FolderNode) => {
         let files = getFileLinkNodes(folderNode)
 
@@ -390,65 +394,7 @@ export class FilePicker extends Dialog(FileViewer(EpkApp)) {
               </div>
             </div>`
       },
-      error: () => html`
-        <div class="app" @click="${this.handleClick}">
-          <div class="content">
-            <div class="viewport">
-              <div class="look-in">Look in:</div>
-              <div class="navigation">
-                <div class="address-bar">
-                  <img src="${this.folderNode?.metadata?.icon?.small || DEFAULT_WINDOW_ICON}"/>
-                  <input id="pathInput" type="text"/>
-                </div>
-                <button type="submit" id="goButton" class="tool-button">
-                  <img src="/img/explorer/go.png"/>
-                  <span>Go</span>
-                </button>
-                <div class="divider"></div>
-                <button type="button" id="backButton" class="tool-button" disabled>
-                  <img src="/img/explorer/back.png"/>
-                </button>
-                <button type="button" id="upButton" class="tool-button" disabled>
-                  <img src="/img/file-explorer/up.png"/>
-                </button>
-              </div>
-              <div class="shortcuts">
-                <button type="button" class="tool-button" disabled>
-                  <img src="/img/icons/file-explorer.ico"/>
-                  <span>My Documents</span>
-                </button>
-                <button type="button" class="tool-button" disabled>
-                  <img src="/img/icons/my-pictures.ico"/>
-                  <span>My Pictures</span>
-                </button>
-                <button type="button" class="tool-button" disabled>
-                  <img src="/img/icons/my-music.ico"/>
-                  <span>My Music</span>
-                </button>
-                <button type="button" class="tool-button" disabled>
-                  <img src="/img/icons/my-videos.ico"/>
-                  <span>My Videos</span>
-                </button>
-              </div>
-              <div class="file-explorer-container">
-                <div id="fileExplorer">Error</div>
-              </div>
-              <div class="controls">
-                <span>File name:</span>
-                <input type="text" readonly/>
-                <button type="button">Open</button>
-                <span>Files of type:</span>
-                <select>
-                  <option value=".*">All Files</option>
-                  ${this.fileTypeFilters?.map(filter => html`
-                    <option value="${filter.regex}" ?selected="${filter.selected}">
-                      ${filter.label}
-                    </option>`)}
-                </select>
-                <button type="button">Cancel</button>
-              </div>
-            </div>
-          </div>`
+      error: () => this.getFallbackContent('Error')
     })
   }
 }

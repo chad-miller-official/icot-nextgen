@@ -101,7 +101,7 @@ export abstract class Explorer<T> extends EpkApp {
       }`
   ]
 
-  private static sidebarWidth = 160
+  protected static sidebarWidth = 160
 
   @property()
   path!: T
@@ -267,17 +267,16 @@ export abstract class Explorer<T> extends EpkApp {
 
     return html`
       <div class="app" @click="${this.handleClick}">
-        <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"
-                     logo="/img/logo.png"></epk-toolbar>
+        <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></epk-toolbar>
         <div class="content">
           <div class="navigation ${this.showStandardButtons ? '' : 'hidden'}">
-            <button type="button" class="tool-button"
-                    ?disabled="${!this.pathStack.canGoBack()}" @click="${this.goBack}">
+            <button type="button" class="tool-button" ?disabled="${!this.pathStack.canGoBack()}"
+                    @click="${this.goBack}">
               <img src="/img/explorer/back.png"/>
               <span>Back</span>
             </button>
-            <button type="button" class="tool-button"
-                    ?disabled="${!this.pathStack.canGoForward()}" @click="${this.goForward}">
+            <button type="button" class="tool-button" ?disabled="${!this.pathStack.canGoForward()}"
+                    @click="${this.goForward}">
               <img src="/img/explorer/forward.png"/>
             </button>
             ${this.getNavigationButtons()}

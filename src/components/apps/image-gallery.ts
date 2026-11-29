@@ -1,4 +1,4 @@
-import {css, html} from "lit";
+import {css, html, type TemplateResult} from "lit";
 import {EpkApp} from "../app.ts";
 import {customElement, property, query, state} from "lit/decorators.js";
 import {type FolderNode, type LinkNode, loadFolderNode} from "../../lib/fs.ts";
@@ -95,9 +95,9 @@ export class ImageGallery extends EpkApp {
   private intervalId?: number
 
   private pathLoaderTask = new Task(this, {
-    task: async ([src], {signal}) => {
+    task: async ([src]) => {
       try {
-        return loadFolderNode(src, signal).then((data) => {
+        return loadFolderNode(src).then((data) => {
           if (this.fileLinkNode) {
             this.currentIndex = data.links.map(path => path.physicalPath).indexOf(this.fileLinkNode.physicalPath)
           }
@@ -207,47 +207,51 @@ export class ImageGallery extends EpkApp {
     this.stop()
   }
 
-  render() {
-    return this.pathLoaderTask.render({
-      pending: () => html`
-        <div class="app" @click="${this.handleClick}">
-          <div class="content">
-            <div class="viewport">
-              <div class="image-wrapper">
-                <div id="image">Loading...</div>
-              </div>
-              <div class="buttons">
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/previous.png"/>
-                </button>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/next.png"/>
-                </button>
-                <div class="divider"></div>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/best-fit.png"/>
-                </button>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/actual-size.png"/>
-                </button>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/slideshow.png"/>
-                </button>
-                <div class="divider"></div>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/zoom-in.png"/>
-                </button>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/zoom-out.png"/>
-                </button>
-                <div class="divider"></div>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/print.png"/>
-                </button>
-              </div>
+  private getFallbackContent(text: string): TemplateResult<1> {
+    return html`
+      <div class="app" @click="${super.handleClick}">
+        <div class="content">
+          <div class="viewport">
+            <div class="image-wrapper">
+              <div id="image">${text}</div>
+            </div>
+            <div class="buttons">
+              <button class="tool-button" disabled>
+                <img src="/img/image-viewer/previous.png"/>
+              </button>
+              <button class="tool-button" disabled>
+                <img src="/img/image-viewer/next.png"/>
+              </button>
+              <div class="divider"></div>
+              <button class="tool-button" disabled>
+                <img src="/img/image-viewer/best-fit.png"/>
+              </button>
+              <button class="tool-button" disabled>
+                <img src="/img/image-viewer/actual-size.png"/>
+              </button>
+              <button class="tool-button" disabled>
+                <img src="/img/image-viewer/slideshow.png"/>
+              </button>
+              <div class="divider"></div>
+              <button class="tool-button" disabled>
+                <img src="/img/image-viewer/zoom-in.png"/>
+              </button>
+              <button class="tool-button" disabled>
+                <img src="/img/image-viewer/zoom-out.png"/>
+              </button>
+              <div class="divider"></div>
+              <button class="tool-button" disabled>
+                <img src="/img/image-viewer/print.png"/>
+              </button>
             </div>
           </div>
-        </div>`,
+        </div>
+      </div>`
+  }
+
+  render() {
+    return this.pathLoaderTask.render({
+      pending: () => this.getFallbackContent('Loading...'),
       complete: (folderNode: FolderNode) => {
         const wrapperStyle = {backgroundImage: `url('${folderNode.links[this.currentIndex].physicalPath}')`}
 
@@ -316,45 +320,7 @@ export class ImageGallery extends EpkApp {
             </div>
           </div>`
       },
-      error: () => html`
-        <div class="app" @click="${this.handleClick}">
-          <div class="content">
-            <div class="viewport">
-              <div class="image-wrapper">
-                <div id="image">Error</div>
-              </div>
-              <div class="buttons">
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/previous.png"/>
-                </button>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/next.png"/>
-                </button>
-                <div class="divider"></div>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/best-fit.png"/>
-                </button>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/actual-size.png"/>
-                </button>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/slideshow.png"/>
-                </button>
-                <div class="divider"></div>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/zoom-in.png"/>
-                </button>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/zoom-out.png"/>
-                </button>
-                <div class="divider"></div>
-                <button class="tool-button" disabled>
-                  <img src="/img/image-viewer/print.png"/>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>`
+      error: () => this.getFallbackContent('Error')
     })
   }
 }

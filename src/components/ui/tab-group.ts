@@ -35,7 +35,7 @@ export class TabGroup extends LitElement {
     const targetTab = event.target as HTMLButtonElement
     targetTab.ariaSelected = "true"
 
-    Array.from(this.shadowRoot!.querySelectorAll('button[role=tab]'))
+    this.tabs
       .filter(tab => tab !== targetTab)
       .forEach(tab => tab.ariaSelected = "false")
 

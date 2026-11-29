@@ -1,6 +1,21 @@
-- Lit.js for facilitating web components - https://lit.dev/
+This website was built with the following libraries and assets:
 
-- XP.css for the CSS styles - https://github.com/botoxparty/XP.css
-
-- Windows XP boot screen animation stolen from MacThePlaneh via their DeviantArt -
+- Lit.js for facilitating web components -
+    https://lit.dev/
+- Interact.js for window dragging/resizing -
+    https://interactjs.io/
+- Panzoom for panning and zooming functionality in Windows Picture and Fax Viewer clone -
+    https://github.com/timmywil/panzoom
+- day.js for timestamp formatting -
+    https://day.js.org/
+- XP.css for component styling -
+    https://github.com/botoxparty/XP.css
+- Windows XP boot screen animation stolen from MacThePlaneh -
     https://www.deviantart.com/mactheplaneh/art/Long-live-Windows-XP-bootscreen-animated-gif-506557247
+
+All UI elements and icons, except for those provided by XP.css, were extracted from various Windows XP .dll and .exe
+files.
+
+This website was built without AI tooling or agents. All code was written by hand. In some instances, searching Google
+for a solution to a problem yielded an AI-generated result containing code, which was inspected, verified, and reworked
+before being manually inserted into this website's codebase.

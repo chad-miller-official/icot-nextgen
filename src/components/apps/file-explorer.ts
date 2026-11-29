@@ -9,19 +9,22 @@ import {
   getLinkName,
   type LinkNode,
   linkNodeToIcon,
-  LinkNodeType
+  LinkNodeType,
+  loadFolderNode
 } from "../../lib/fs.ts";
-import {Task} from "@lit/task";
 import {GalleryIcon} from "../icons/gallery-icon.ts";
 import {FileExplorerIcon} from "../icons/file-explorer-icon.ts";
-import {alertDialog, playSound, SystemSound} from "../../lib/os.ts";
+import {playSound, SystemSound} from "../../lib/os.ts";
 import {launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
 import {AppAbout} from "./dialog/about.ts";
 import {type ToolbarMenu, ToolbarSelectionStyle, ToolbarUiElement} from "../ui/toolbar.ts";
 import {Explorer} from "./common/explorer.ts";
 import {DEFAULT_WINDOW_ICON, FileViewer} from "./common/file-viewer.ts";
 import type {Dimensions} from "../window.ts";
+import {until} from "lit/directives/until.js";
+import {styleMap} from "lit/directives/style-map.js";
 
+const DEFAULT_TREE_ICON = '/img/explorer/folder-closed.png'
 const TH_PADDING = 15
 
 enum SortColumn {
@@ -113,11 +116,6 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       td {
         padding: 0 2px;
         white-space: nowrap;
-
-        &.spacer {
-          height: 1px;
-          width: 20ch;
-        }
       }
 
       th {
@@ -162,6 +160,9 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
 
   @query('th[data-column=modified]')
   modifiedHeader!: HTMLTableCellElement
+
+  @query('.tree-item.selected')
+  selectedTreeItem?: HTMLElement
 
   @queryAll('th')
   headers!: HTMLTableCellElement[]
@@ -268,24 +269,6 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
     })
   ]
 
-  private treeLoaderTask = new Task(this, {
-    task: async ([_, src]) => {
-      if (!this.tree) {
-        const treeResponse = await fetch(src)
-
-        if (!treeResponse.ok) {
-          alertDialog(this, 'Error', 'Failed to load file system tree.')
-          this.tree = {}
-        } else {
-          this.tree = await treeResponse.json()
-        }
-      }
-
-      return [this.icons, this.tree]
-    },
-    args: () => [this.iconLoaderTask.value, '/data/_folders.json']
-  })
-
   getMinimumDimensions(): Partial<Dimensions> {
     return {width: 256, height: 256}
   }
@@ -332,7 +315,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   protected getSidebarContent() {
     return html`
       <ul class="tree-view">
-        ${this.buildFileTree(this.tree, '')}
+        ${until(this.buildFileTree('C:'))}
       </ul>`
   }
 
@@ -367,8 +350,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             <tr>
               <td>${this.buildIcon(linkNode)}</td>
               <td class="divider"></td>
-              <td class="spacer">
-              </td>
+              <td></td>
             </tr>
           `) : nothing}
           ${this.folderNode ? getFileLinkNodes(this.folderNode).map(linkNode => html`
@@ -388,51 +370,31 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       <p class="status-bar-field">${this.folderNode?.links.length} item(s)</p>`
   }
 
-  private buildFileTree(tree: any, currentPath: string): TemplateResult | TemplateResult[] {
-    return Object.keys(tree).filter(folder => folder !== '.' && folder !== '$').map(folder => {
-      let nextPath = currentPath
+  private async buildFileTree(currentPath: string): Promise<TemplateResult | TemplateResult[]> {
+    const folder = await loadFolderNode(currentPath, true)
+    const subFolders = getFolderLinkNodes(folder)
+    const selected = this.path.replace(/\\$/, '') === folder.path.replace(/\\$/, '')
 
-      if (nextPath) {
-        nextPath += '\\'
-      }
+    const label = html`
+      <div class="tree-item-label ${selected ? 'selected' : ''}" @click="${() => this.navigate(currentPath)}">
+        <img src="${folder.metadata?.icon?.small || DEFAULT_TREE_ICON}"/>
+        <span>${folder.metadata?.alias || currentPath.split('\\').pop()}</span>
+      </div>`
 
-      nextPath += folder
-
-      const metadata = tree[folder].$
-      const icon = metadata?.icon?.small || '/img/explorer/folder-closed.png'
-      const nextIsTerminalFolder = !Object.keys(tree[folder]).filter(f => f !== '.' && f !== '$').length
-      const cwdIsNext = this.path.replace(/\\$/, '') === nextPath.replace(/\\$/, '')
-
-      if (nextIsTerminalFolder) {
-        return html`
-          <li class="tree-item ${cwdIsNext ? 'selected' : ''}"
-              @click="${() => this.navigate(nextPath)}">
-            <div class="tree-item-label">
-              <img src="${icon}"/>
-              <span>${folder}</span>
-            </div>
-          </li>`
-      } else {
-        return html`
-          <li class="tree-item">
-            <details
-                ?open="${this.treeOpenPaths[nextPath] || this.path.startsWith(`${nextPath}\\`) || cwdIsNext}"
-                @toggle="${(event: ToggleEvent) => this.treeOpenPaths[nextPath] = event.newState === 'open'}">
-              <summary
-                  class="tree-item ${cwdIsNext ? 'selected' : ''}"
-                  @click="${() => this.navigate(nextPath)}">
-                <div class="tree-item-label">
-                  <img src="${icon}"/>
-                  <span>${metadata?.alias || folder}</span>
-                </div>
-              </summary>
-              <ul>
-                ${this.buildFileTree(tree[folder], nextPath)}
-              </ul>
-            </details>
-          </li>`
-      }
-    }).flat()
+    if (subFolders.length) {
+      return html`
+        <li class="tree-item">
+          <details
+              ?open="${selected || this.treeOpenPaths[currentPath] || this.path.startsWith(`${currentPath}\\`)}"
+              @toggle="${(event: ToggleEvent) => this.treeOpenPaths[currentPath] = event.newState === 'open'}">
+            <summary class="tree-item">${label}</summary>
+            <ul>${subFolders.map(f => until(this.buildFileTree(f.logicalPath)))}</ul>
+          </details>
+        </li>`
+    } else {
+      return html`
+        <li class="tree-item">${label}</li>`
+    }
   }
 
   private buildIcon(path: LinkNode): EpkIcon {
@@ -462,14 +424,9 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   }
 
   protected handleClick(event: Event): void {
-    const target = event.target as HTMLElement
+    super.handleClick(event)
 
-    if (target !== this.toolbar) {
-      this.toolbar!.closeAll()
-      Array.from(this.icons).filter(i => i !== target).forEach(i => i.selected = false)
-    }
-
-    if (!Array.from(this.icons).some(icon => icon.selected)) {
+    if (!this.getContainedIcons().some(icon => icon.selected)) {
       const wasNull = this.selectedIcon !== null
       this.selectedIcon = undefined
 
@@ -478,15 +435,15 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       }
     }
 
-    const selectedTreeItem = this.shadowRoot?.querySelector('.tree-item.selected')
+    if (this.selectedTreeItem) {
+      const target = event.target as Element
 
-    if (selectedTreeItem) {
-      if (selectedTreeItem === event.target || selectedTreeItem.contains(target)) {
-        selectedTreeItem.classList.remove('unfocused')
+      if (this.selectedTreeItem === target || this.selectedTreeItem.contains(target)) {
+        this.selectedTreeItem.classList.remove('unfocused')
       } else if (target.classList.contains('tree-item')) {
-        selectedTreeItem.classList.remove('selected')
+        this.selectedTreeItem.classList.remove('selected')
       } else {
-        selectedTreeItem.classList.add('unfocused')
+        this.selectedTreeItem.classList.add('unfocused')
       }
     }
   }
@@ -552,17 +509,64 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
     })
   }
 
+  private getFallbackContent(text: string): TemplateResult<1> {
+    return html`
+      <div class="app" @click="${super.handleClick}">
+        <epk-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></epk-toolbar>
+        <div class="content">
+          <div class="navigation">
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/explorer/back.png"/>
+              <span>Back</span>
+            </button>
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/explorer/forward.png"/>
+            </button>
+            <button type="button" id="upButton" class="tool-button" disabled>
+              <img src="/img/file-explorer/up.png"/>
+            </button>
+            <div class="divider"></div>
+            <button type="button" id="treeView" class="tool-button" disabled>
+              <img src="/img/file-explorer/tree-view.png"/>
+              <span>Folders</span>
+            </button>
+          </div>
+          <div class="navigation">
+            <span class="address">Address</span>
+            <div class="address-bar">
+              <img src="${DEFAULT_WINDOW_ICON}"/>
+              <input type="text" id="pathInput"/>
+            </div>
+            <button type="button" id="goButton" class="tool-button" disabled>
+              <img src="/img/explorer/go.png"/>
+              <span>Go</span>
+            </button>
+          </div>
+          <div class="explorer">
+            <div id="sidebar" style="${styleMap({width: `${Explorer.sidebarWidth}px`})}">
+              <div class="sidebar-header">
+                Favorites
+                <button type="button" id="closeButton" class="tool-button" disabled>
+                  <img src="/img/explorer/x.png"/>
+                </button>
+              </div>
+              ${text}
+            </div>
+            <div class="explorer-divider"></div>
+            ${text}
+          </div>
+        </div>
+        <div class="status-bar">
+          <p class="status-bar-field">0 item(s)</p>
+        </div>
+      </div>`
+  }
+
   render() {
-    return this.treeLoaderTask.render({
-      pending: () => html`
-        <div class="app" @click="${this.handleClick}">
-          <div class="content">Loading...</div>
-        </div>`,
+    return this.iconLoaderTask.render({
+      pending: () => this.getFallbackContent('Loading...'),
       complete: () => super.render() as TemplateResult<1>,
-      error: () => html`
-        <div class="app" @click="${this.handleClick}">
-          <div class="content">Error</div>
-        </div>`
+      error: () => this.getFallbackContent('Error')
     })!
   }
 }

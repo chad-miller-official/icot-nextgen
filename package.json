@@ -14,17 +14,17 @@
     "dayjs": "^1.11.23",
     "idb": "^8.0.4",
     "interactjs": "^1.10.27",
-    "jquery": "^4.0.0",
     "lit": "^3.3.3",
     "xp.css": "^0.2.6"
   },
   "devDependencies": {
     "@interactjs/types": "^1.10.27",
-    "@types/jquery": "^4.0.1",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "esbuild": "^0.28.2",
     "sass": "^1.102.0",
+    "terser": "^5.51.4",
     "typescript": "~6.0.2",
-    "vite": "^8.1.5"
+    "vite": "8.1.6",
+    "vite-plugin-minify": "^3.0.0"
   }
 }

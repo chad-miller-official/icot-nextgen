@@ -3,14 +3,12 @@
     "$": {
       "alias": "Local Disk (C:)",
       "icon": {
-        "small": "/img/icons/small/disk.ico"
+        "small": "/img/icons/small/disk-small.ico",
+        "large": "/img/icons/disk.ico"
       }
     },
-    ".": "",
     "Users": {
-      ".": "",
       "Chad": {
-        ".": "",
         "My Documents": {
           ".": "/data/my-documents.json"
         },
