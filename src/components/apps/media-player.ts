@@ -356,6 +356,10 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
       const percentMoved = event.offsetX / progressBarWidth
       this.player.currentTime = this.player.duration * percentMoved
     }
+
+    if (this.state === PlayerState.Ended) {
+      this.state = PlayerState.Paused
+    }
   }
 
   private seek(amount: number): void {
