@@ -400,12 +400,10 @@ export class Win32Window extends LitElement {
   private checkBlockingDialog(event: Event): boolean {
     const desktop = this.parentElement as Win32Desktop
 
-    const blockingDialogWindow = desktop.windows.filter(w =>
-      w !== this && 'delegatingAppId' in w.getApp()
-        // @ts-ignore
-        ? w.getApp().delegatingAppId === this.getApp().getAppId()
-        : false
-    ).pop()
+    const blockingDialogWindow = desktop.windows.filter(w => {
+      const wApp = w.getApp()
+      return w !== this && 'delegatingAppId' in wApp ? wApp.delegatingAppId === this.getApp().getAppId() : false
+    }).pop()
 
     if (blockingDialogWindow) {
       event.stopPropagation()

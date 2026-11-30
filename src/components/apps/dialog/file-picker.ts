@@ -5,7 +5,7 @@ import {
   getFileLinkNodes,
   getFolderLinkNodes,
   getLinkName,
-  getSystemFileName,
+  getSystemFolderName,
   type LinkNode,
   linkNodeToIcon,
   LinkNodeType,
@@ -18,8 +18,8 @@ import {PathStack} from "../../../lib/path-stack.ts";
 import {EXTENDED_UI_STYLE} from "../../ui/styles.ts";
 import {DEFAULT_WINDOW_ICON, FileViewer} from "../common/file-viewer.ts";
 import {Win32Dialog} from "./dialog.ts";
-import {playSound, SystemSound} from "../../../lib/os.ts";
 import type {Dimensions} from "../../window.ts";
+import {BasicNavigable} from "../common/basic-navigable.ts";
 
 export type FileTypeFilter = {
   regex: string,
@@ -32,7 +32,7 @@ export interface FilePickedHandler {
 }
 
 @customElement('file-picker')
-export class FilePicker extends Win32Dialog(FileViewer(Win32App)) {
+export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))) {
   static styles = [
     ...Win32App.styles,
     EXTENDED_UI_STYLE,
@@ -175,19 +175,10 @@ export class FilePicker extends Win32Dialog(FileViewer(Win32App)) {
   @state()
   selectedFileLinkNode?: LinkNode
 
-  private pathStack = new PathStack<string>()
+  protected pathStack = new PathStack<string>()
 
   getMinimumDimensions(): Partial<Dimensions> {
     return {width: 400, height: 300}
-  }
-
-  protected navigate(newPath: string) {
-    if (this.path.replace(/\\?$/, '') !== newPath.replace(/\\?$/, '')) {
-      playSound(SystemSound.Click).then(() => {
-        this.path = newPath
-        this.pathStack.push(newPath)
-      })
-    }
   }
 
   connectedCallback() {
@@ -226,17 +217,6 @@ export class FilePicker extends Win32Dialog(FileViewer(Win32App)) {
       this.selectedFileLinkNode = (event.target as Win32Icon).fileLinkNode
     } else if (event.target === this.fileExplorer) {
       this.selectedFileLinkNode = undefined
-    }
-  }
-
-  private handleNavigate(event: SubmitEvent) {
-    event.preventDefault()
-    this.navigate(this.pathInput.value)
-  }
-
-  private goBack(): void {
-    if (this.pathStack.canGoBack()) {
-      playSound(SystemSound.Click).then(() => this.path = this.pathStack.goBack())
     }
   }
 
@@ -359,22 +339,22 @@ export class FilePicker extends Win32Dialog(FileViewer(Win32App)) {
                 </form>
                 <div class="shortcuts">
                   <button type="button" class="tool-button"
-                          @click="${() => this.navigate(getSystemFileName(SystemFolder.MyDocuments))}">
+                          @click="${() => this.navigate(getSystemFolderName(SystemFolder.MyDocuments))}">
                     <img src="/img/icons/file-explorer.ico"/>
                     <span>My Documents</span>
                   </button>
                   <button type="button" class="tool-button"
-                          @click="${() => this.navigate(getSystemFileName(SystemFolder.MyPictures))}">
+                          @click="${() => this.navigate(getSystemFolderName(SystemFolder.MyPictures))}">
                     <img src="/img/icons/my-pictures.ico"/>
                     <span>My Pictures</span>
                   </button>
                   <button type="button" class="tool-button"
-                          @click="${() => this.navigate(getSystemFileName(SystemFolder.MyMusic))}">
+                          @click="${() => this.navigate(getSystemFolderName(SystemFolder.MyMusic))}">
                     <img src="/img/icons/my-music.ico"/>
                     <span>My Music</span>
                   </button>
                   <button type="button" class="tool-button"
-                          @click="${() => this.navigate(getSystemFileName(SystemFolder.MyVideos))}">
+                          @click="${() => this.navigate(getSystemFolderName(SystemFolder.MyVideos))}">
                     <img src="/img/icons/my-videos.ico"/>
                     <span>My Videos</span>
                   </button>

@@ -2,7 +2,7 @@ import {customElement, property, query, queryAll, state} from "lit/decorators.js
 import {css, html, nothing, type TemplateResult} from "lit";
 import {activeWindowChangeEvent, launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
 import {type ToolbarMenu, type ToolbarMenuItem, ToolbarUiElement} from "../ui/toolbar.ts";
-import {getSystemFileName, type LinkNode, loadFolderNode, SystemFolder} from "../../lib/fs.ts";
+import {getSystemFolderName, type LinkNode, loadFolderNode, SystemFolder} from "../../lib/fs.ts";
 import {alertDialog, playSound, SystemSound, warnDialog} from "../../lib/os.ts";
 import {Explorer} from "./common/explorer.ts";
 import {type Dimensions, WindowState} from "../window.ts";
@@ -311,7 +311,7 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
     playSound(SystemSound.Click).then(async () => {
       let newPathToUse: string | LinkNode | undefined
 
-      if (newPath.startsWith(getSystemFileName(SystemFolder.Root))) {
+      if (newPath.startsWith(getSystemFolderName(SystemFolder.Root))) {
         const parts = newPath.split('\\')
         parts.pop()
         const path = parts.join('\\')

@@ -62,11 +62,13 @@ export class Win32Desktop extends LitElement {
 
     if (targetAppId) {
       targetWindow = this.getWindowByAppId(targetAppId)
+    } else {
+      const target = event.target as Element
+      targetWindow = (target.classList.contains('win32-app') ? target.parentElement : target) as Win32Window
     }
 
     if (!targetWindow) {
-      const target = event.target as Element
-      targetWindow = (target.classList.contains('win32-app') ? target.parentElement : target) as Win32Window
+      return
     }
 
     targetWindow.active = true

@@ -7,7 +7,7 @@ import interact from "interactjs";
 import type {Interactable} from "@interactjs/types";
 import type {ResizeEvent} from "@interactjs/actions/resize/plugin";
 import {AppAbout} from "./dialog/about.ts";
-import {getFileExtension, getLinkName, getSystemFileName, type LinkNode, SystemFolder} from "../../lib/fs.ts";
+import {getFileExtension, getLinkName, getSystemFolderName, type LinkNode, SystemFolder} from "../../lib/fs.ts";
 import {type ToolbarMenu, ToolbarUiElement} from "../ui/toolbar.ts";
 import {type FilePickedHandler, FilePicker} from "./dialog/file-picker.ts";
 import {type Dimensions, WindowRestriction} from "../window.ts";
@@ -158,7 +158,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
 
             this.dispatchEvent(launchEvent(() => {
               const filePicker = this.spawnDialog(FilePicker)
-              filePicker.path = getSystemFileName(SystemFolder.MyMusic)
+              filePicker.path = getSystemFolderName(SystemFolder.MyMusic)
 
               const soundFilterRegex = '[.](mp3|wav)$'
 

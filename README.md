@@ -17,10 +17,8 @@ The Desktop has two `slots`:
 * One for Icons
 * One for Windows
 
-The Desktop also contains logic to handle mouse clicks and manipulate Icons and Windows according to
-what is being
-clicked. This is useful for, say, telling a Window to lose focus when another Window is clicked, or
-telling an Icon to
+The Desktop also contains logic to handle mouse clicks and manipulate Icons and Windows according to what is being
+clicked. This is useful for, say, telling a Window to lose focus when another Window is clicked, or telling an Icon to
 de-highlight if another Icon is clicked.
 
 ### Icon
@@ -61,23 +59,22 @@ Upon first visit, the site populates the browser's IndexedDB with structures cal
 An `FsRecord` contains the following data:
 
 * The path to the folder
-* The relative URL to a JSON file on the server containing metadata for the files in the folder
-  (see: `FolderNode` below)
+* The relative URL to a JSON file on the server containing metadata for the files in the folder (see: `FolderNode`
+  below)
 * An array of paths to nested folders represented as partial FsRecords (just the path and metadata)
-* The magical symbol **$**, which is the universal symbol for **metadata**
+* Metadata
 
 _**The FsRecord type is for kernel use only and should never need to be touched by the user.**_
 
 #### FolderNode
 
-When the UI needs to render the contents of a folder, for example in the File Explorer, it calls the
-`loadFolderNode()` function exported by `lib/fs`. This function fetches the `FsRecord` associated
-with a provided path from IndexedDB and returns a `FolderNode`, which contains the following data:
+When the UI needs to render the contents of a folder, for example in the File Explorer, it calls the `loadFolderNode()`
+function exported by `lib/fs`. This function fetches the `FsRecord` associated with a provided path from IndexedDB and
+returns a `FolderNode`, which contains the following data:
 
 * The path to the folder
-* An array of file LinkNodes (see subsection below) representing the files in the folder
-* An array of folder LinkNodes representing nested folders in the folder
-* Again the magical **$**, which is metadata for the current folder
+* An array of LinkNodes (see subsection below) representing the subfolders and files in the folder
+* Metadata
 
 The latter two data types are modeled via `LinkNode` data types.
 
@@ -87,21 +84,20 @@ A `LinkNode` is analogous to Unix's beloved `inode`. It contains the following d
 
 * The type of the `LinkNode`: either a `folder` or a `file`.
 * The physical path to the file that the `LinkNode` represents on the server
-    * If the `LinkNode`'s type is `file`, then this is the actual file itself.
-    * If the `LinkNode`'s type is `folder`, then this is the `FolderNode` representing the folder.
+  * If the `LinkNode`'s type is `file`, then this is the URL to actual file itself.
+  * If the `LinkNode`'s type is `folder`, then this is the URL to a JSON file describing the contents of the folder.
 * The logical path to the file that the `LinkNode` represents, which is what the user sees and interacts with
-* Once again, the magical **$**, which is once again file metadata.
+* Metadata
 
-#### $ - The Metadata Symbol
-
-In the context of the website's file system, **$** is the object key for file or folder metadata.
+#### File metadata
 
 Valid metadata keys are:
-* `alias` - An alternate name for the file or folder, for UI purposes
-* `icon` - A specific set of icons to use when rendering the file or folder:
-  * `small` - A small thumbnail version of the icon to use, for example, in the File Explorer address bar
-  * `large` - A large version of the icon to use, for example, on the desktop
-* `timestamp` - A Unix timestamp specifying the last-modified date of the file or folder 
+
+* `alias` - string - An alternate name for the file or folder, for UI purposes
+* `icon` - object - A specific set of icons to use when rendering the file or folder:
+  * `icon.small` - A small thumbnail version of the icon to use, for example, in the File Explorer address bar
+  * `icon.large` - A large version of the icon to use, for example, on the desktop
+* `timestamp` - number - A Unix timestamp specifying the last-modified date of the file or folder
 
 ### Application
 
@@ -115,17 +111,14 @@ The Toolbar and Status Bar are optional. The primary application content is not.
 
 #### Full-screen applications
 
-If an Application is launched with `fullscreen: true` in its launch options, then it is launched
-with no encapsulating
+If an Application is launched with `fullscreen: true` in its launch options, then it is launched with no encapsulating
 window, and is inserted into the Desktop's `fullscreen` slot. All other behavior remains the same.
 
 ## Kernel space vs user space
 
-The Desktop, Icon, and Window components comprise "kernel space". They form the basis of the
-"operating system".
+The Desktop, Icon, and Window components comprise "kernel space". They form the basis of the "operating system".
 
-The Application, however, lives in "user space". This is the primary gateway with which to add
-functionality to the
+The Application, however, lives in "user space". This is the primary gateway with which to add functionality to the
 website.
 
 The Application has a robust API for defining your own applications and how they behave.
@@ -135,75 +128,99 @@ The Application has a robust API for defining your own applications and how they
 1. All applications must extend the base `Win32App` class.
 
 ```typescript
-@customElement('my-application')
-class MyApplication extends Win32App {
+
+@customElement('hello-world')
+class HelloWorld extends Win32App {
   // ...
 }
 ```
 
 2. In its `render()` method: begin with a `div` with `app` as its class. Give it the default click handler.
 
-```html
-render() {
-  return html`
-    <div class="app" @click="${this.handleClick}">
-      <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
-    </div>`
+```typescript
+
+@customElement('hello-world')
+class HelloWorld extends Win32App {
+  render() {
+    return html`
+      <div class="app" @click="${this.handleClick}">
+      </div>`
+  }
 }
 ```
 
-3. (OPTIONAL) If the app should have a toolbar, put a `win32-toolbar` at the top with `toolbar` as
-   its `id`. Don't forget to give it a `.toolbarSpec` property.
+3. (OPTIONAL) If the app should have a toolbar, put a `win32-toolbar` at the top with `toolbar` as its `id`. Don't
+   forget to give it a `.toolbarSpec` property.
 
 ```typescript
-const toolbarSpec: ToolbarSpec[] = [
-  {
-    ... // see: components/toolbar.ts for type definitions
+
+@customElement('hello-world')
+class HelloWorld extends Win32App {
+  private toolbarSpec: ToolbarSpec[] = [
+    {
+      ... // see: components/toolbar.ts for type definitions
+    }
+  ]
+
+  render() {
+    return html`
+      <div class="app" @click="${this.handleClick}">
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
+      </div>`
   }
-]
-
-// ...
-
-render() {
-  return html`
-    <div class="app" @click="${this.handleClick}">
-      <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
-    </div>`
 }
 ```
 
 4. Define the content. Give it `content` as its class.
 
-```html
-// ...
+```typescript
 
-<div class="app" @click="${this.handleClick}">
-  <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
-  <div class="content">
-    <p>Hello, world!</p>
-  </div>
-</div>
+@customElement('hello-world')
+class HelloWorld extends Win32App {
+  private toolbarSpec: ToolbarSpec[] = [
+    {
+      ... // see: components/toolbar.ts for type definitions
+    }
+  ]
 
-// ...
+  render() {
+    return html`
+      <div class="app" @click="${this.handleClick}">
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
+        <div class="content">
+          <h1>Hello, world!</h1>
+        </div>
+      </div>`
+  }
+}
 ```
 
-5. (OPTIONAL) Give it a status bar
-   [as specified in the docs for XP.css](https://botoxparty.github.io/XP.css/#status-bar).
+5. (OPTIONAL) Give it a status
+   bar [as specified in the docs for XP.css](https://botoxparty.github.io/XP.css/#status-bar).
 
-```html
-// ...
+```typescript
 
-<div class="app" @click="${this.handleClick}">
-  <win32-toolbar class="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
-  <div class="content">
-    <p>Hello, world!</p>
-  </div>
-  <div class="status-bar">
-    <p class="status-bar-field">Hi!</p>
-  </div>
-</div>
+@customElement('hello-world')
+class HelloWorld extends Win32App {
+  private toolbarSpec: ToolbarSpec[] = [
+    {
+      ... // see: components/toolbar.ts for type definitions
+    }
+  ]
 
-// ...
+  render() {
+    return html`
+      <div class="app" @click="${this.handleClick}">
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"></win32-toolbar>
+        <div class="content">
+          <h1>Hello, world!</h1>
+        </div>
+        <div class="status-bar">
+          <p class="status-bar-field">Hi!</p>
+        </div>
+      </div>`
+  }
+}
 ```
 
 That's it!

@@ -11,8 +11,9 @@ import {playSound, SystemSound} from "../../../lib/os.ts";
 import type {Interactable} from "@interactjs/types";
 import interact from "interactjs";
 import type {DragEvent} from "@interactjs/actions/drag/plugin";
+import {BasicNavigable} from "./basic-navigable.ts";
 
-export abstract class Explorer<T> extends Win32App {
+export abstract class Explorer<T> extends BasicNavigable(Win32App) {
   static styles = [
     ...Win32App.styles,
     EXTENDED_UI_STYLE,
@@ -251,21 +252,10 @@ export abstract class Explorer<T> extends Win32App {
     return 'explorer'
   }
 
-  protected goBack() {
-    if (this.pathStack.canGoBack()) {
-      playSound(SystemSound.Click).then(() => this.path = this.pathStack.goBack())
-    }
-  }
-
   protected goForward() {
     if (this.pathStack.canGoForward()) {
       playSound(SystemSound.Click).then(() => this.path = this.pathStack.goForward())
     }
-  }
-
-  private handlePathInputSubmit(event: SubmitEvent) {
-    event.preventDefault()
-    this.navigate(this.pathInput.value)
   }
 
   render() {
@@ -286,7 +276,7 @@ export abstract class Explorer<T> extends Win32App {
             ${this.getNavigationButtons()}
           </div>
           <form class="navigation ${this.showAddressBar ? '' : 'hidden'}"
-                @submit="${this.handlePathInputSubmit}">
+                @submit="${this.handleNavigate}">
             <span class="address">Address</span>
             <div class="address-bar">
               ${this.getAddressBar()}

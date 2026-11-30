@@ -13,13 +13,6 @@ export class GalleryIcon extends Win32Icon {
   @property({type: String})
   fsSpecPath!: string
 
-  getAppInstance(): Win32App {
-    const imageGallery = new ImageGallery()
-    imageGallery.fileLinkNode = this.fileLinkNode
-    imageGallery.fsSpecPath = this.fsSpecPath
-    return imageGallery
-  }
-
   getLaunchOptions() {
     return {
       size: {
@@ -27,5 +20,12 @@ export class GalleryIcon extends Win32Icon {
         width: 800,
       },
     }
+  }
+
+  getAppInstance(): Win32App {
+    const imageGallery = new ImageGallery()
+    imageGallery.fileLinkNode = this.fileLinkNode
+    imageGallery.fsSpecPath = this.fsSpecPath
+    return imageGallery
   }
 }

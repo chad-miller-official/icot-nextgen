@@ -7,7 +7,7 @@ import {
   getFolderLinkNodes,
   getFormattedTimestamp,
   getLinkName,
-  getSystemFileName,
+  getSystemFolderName,
   type LinkNode,
   linkNodeToIcon,
   LinkNodeType,
@@ -16,7 +16,6 @@ import {
 } from "../../lib/fs.ts";
 import {GalleryIcon} from "../icons/gallery-icon.ts";
 import {FileExplorerIcon} from "../icons/file-explorer-icon.ts";
-import {playSound, SystemSound} from "../../lib/os.ts";
 import {launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
 import {AppAbout} from "./dialog/about.ts";
 import {type ToolbarMenu, ToolbarSelectionStyle, ToolbarUiElement} from "../ui/toolbar.ts";
@@ -315,15 +314,6 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
     return this.folderNode!
   }
 
-  protected navigate(newPath: string): void {
-    if (this.path.replace(/\\?$/, '') !== newPath.replace(/\\?$/, '')) {
-      playSound(SystemSound.Click).then(() => {
-        this.path = newPath
-        this.pathStack.push(newPath)
-      })
-    }
-  }
-
   protected getNavigationButtons() {
     return html`
       <button type="button" id="upButton" class="tool-button" ?disabled="${!this.canGoUp()}"
@@ -348,7 +338,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   protected getSidebarContent() {
     return html`
       <ul class="tree-view">
-        ${until(this.buildFileTree(getSystemFileName(SystemFolder.Root)))}
+        ${until(this.buildFileTree(getSystemFolderName(SystemFolder.Root)))}
       </ul>`
   }
 

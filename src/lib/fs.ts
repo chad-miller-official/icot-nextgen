@@ -9,7 +9,7 @@ import {UnknownIcon} from "../components/icons/unknown-icon.ts";
 import dayjs from "dayjs";
 
 const FILE_SYSTEM_STORE = 'file-system'
-const SYSTEM_FILES: Map<SystemFolder, string> = new Map()
+const SYSTEM_FOLDERS: Map<SystemFolder, string> = new Map()
 
 export enum LinkNodeType {
   File = 'file',
@@ -51,7 +51,7 @@ type FsRecord = {
 }
 
 type FsStruct = {
-  $?: FsMetadata & { systemFile: SystemFolder },
+  $?: FsMetadata & { systemFolder: SystemFolder },
   '.'?: string,
 } & { [dir: string]: FsStruct }
 
@@ -80,8 +80,8 @@ function loadFoldersHelper(prefix: string, cwd: string, fsStruct: FsStruct): FsR
     folders,
   }
 
-  if (fsStruct.$?.systemFile) {
-    SYSTEM_FILES.set(fsStruct.$.systemFile, record.path)
+  if (fsStruct.$?.systemFolder) {
+    SYSTEM_FOLDERS.set(fsStruct.$.systemFolder, record.path)
   }
 
   const additionalRecords = record.folders
@@ -173,8 +173,8 @@ export async function loadFolderNode(path: string, omitFileLinks: boolean = fals
   }
 }
 
-export function getSystemFileName(file: SystemFolder): string {
-  return SYSTEM_FILES.get(file) || ''
+export function getSystemFolderName(file: SystemFolder): string {
+  return SYSTEM_FOLDERS.get(file) || ''
 }
 
 export function getLinkName(linkNode: LinkNode, withExtension = true): string {

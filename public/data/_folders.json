@@ -6,14 +6,14 @@
         "small": "/img/icons/small/disk-small.ico",
         "large": "/img/icons/disk.ico"
       },
-      "systemFile": "Root"
+      "systemFolder": "Root"
     },
     "Users": {
       "Chad": {
         "My Documents": {
           ".": "/data/my-documents.json",
           "$": {
-            "systemFile": "My Documents"
+            "systemFolder": "My Documents"
           }
         },
         "My Music": {
@@ -22,7 +22,7 @@
               "small": "/img/icons/small/my-music-small.ico",
               "large": "/img/icons/my-music.ico"
             },
-            "systemFile": "My Music"
+            "systemFolder": "My Music"
           },
           ".": "/data/my-music.json"
         },
@@ -32,7 +32,7 @@
               "small": "/img/icons/small/my-pictures-small.ico",
               "large": "/img/icons/my-pictures.ico"
             },
-            "systemFile": "My Pictures"
+            "systemFolder": "My Pictures"
           },
           ".": "/data/my-pictures.json"
         },
@@ -42,7 +42,7 @@
               "small": "/img/icons/small/my-videos-small.ico",
               "large": "/img/icons/my-videos.ico"
             },
-            "systemFile": "My Videos"
+            "systemFolder": "My Videos"
           },
           ".": "/data/my-videos.json"
         }
