@@ -459,9 +459,9 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       }
     }
 
-    if (this.selectedTreeItem) {
-      const target = event.target as Element
+    const target = event.target as Element
 
+    if (!target.classList.contains('tree-item') && this.selectedTreeItem) {
       if (this.selectedTreeItem === target || this.selectedTreeItem.contains(target)) {
         this.selectedTreeItem.classList.remove('unfocused')
       } else if (target.classList.contains('tree-item')) {
