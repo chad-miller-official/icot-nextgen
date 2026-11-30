@@ -274,7 +274,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   firstUpdated() {
     super.firstUpdated()
 
-    this.tableInteractable = interact('th.divider')
+    this.tableInteractable = interact('th.divider', {context: this.renderRoot})
       .draggable({
         startAxis: 'x',
         lockAxis: 'x',

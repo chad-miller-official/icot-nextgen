@@ -302,7 +302,7 @@ export class Win32Window extends LitElement {
       this.interact.unset()
     }
 
-    this.interact = interact(this.windowWrapper)
+    this.interact = interact(this.windowWrapper, {context: this.renderRoot})
       .draggable({
         allowFrom: '.title-bar',
         listeners: {move: this.handleDrag.bind(this)},

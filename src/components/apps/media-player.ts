@@ -231,7 +231,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
   }
 
   firstUpdated() {
-    this.interact = interact(this.slider)
+    this.interact = interact(this.slider, {context: this.renderRoot})
       .styleCursor(false)
       .draggable({
         listeners: {

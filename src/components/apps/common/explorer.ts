@@ -227,7 +227,7 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
   }
 
   firstUpdated() {
-    this.sidebarInteractable = interact('.explorer-divider')
+    this.sidebarInteractable = interact('.explorer-divider', {context: this.renderRoot})
       .draggable({
         startAxis: 'x',
         lockAxis: 'x',
