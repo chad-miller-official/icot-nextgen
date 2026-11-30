@@ -1,0 +1,30 @@
+{
+  "favorites": [
+    {
+      "title": "My Friends' Websites",
+      "favorites": [
+        {
+          "url": "https://www.handsomekrish.live/",
+          "title": "DJ Handsome Krish"
+        },
+        {
+          "url": "https://jackmcintoshthomson.com/",
+          "title": "Jack McIntosh Thomson"
+        },
+        {
+          "url": "https://matthewritch.com/",
+          "title": "Matthew Ritch"
+        }
+      ]
+    },
+    {
+      "title": "Websites I Like",
+      "favorites": [
+        {
+          "url": "https://toshihak.lolipop.jp/index.html",
+          "title": "Someone in Japan's website that's been online since 1997"
+        }
+      ]
+    }
+  ]
+}

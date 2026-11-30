@@ -111,7 +111,7 @@ export class AppAbout extends Win32Dialog(Win32App) {
       notepad.fileLinkNode = {
         type: LinkNodeType.File,
         physicalPath: '/fs/plaintext/eula.txt',
-        logicalPath: 'C:\\Windows\\eula.txt'
+        logicalPath: 'C:\\Windows\\eula.txt',
       }
 
       return notepad

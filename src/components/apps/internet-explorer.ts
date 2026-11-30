@@ -2,11 +2,13 @@ import {customElement, property, query, queryAll, state} from "lit/decorators.js
 import {css, html, nothing, type TemplateResult} from "lit";
 import {activeWindowChangeEvent, launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
 import {type ToolbarMenu, type ToolbarMenuItem, ToolbarUiElement} from "../ui/toolbar.ts";
-import {type LinkNode, loadFolderNode} from "../../lib/fs.ts";
+import {getSystemFileName, type LinkNode, loadFolderNode, SystemFolder} from "../../lib/fs.ts";
 import {alertDialog, playSound, SystemSound, warnDialog} from "../../lib/os.ts";
 import {Explorer} from "./common/explorer.ts";
 import {type Dimensions, WindowState} from "../window.ts";
 import {InternetExplorerAbout} from "./dialog/ie-about.ts";
+import {Task} from "@lit/task";
+import {styleMap} from "lit/directives/style-map.js";
 
 const COOKIE_EXPERIMENTAL_WARNING = 'quietIeExperimentalWarning'
 
@@ -23,40 +25,17 @@ type FavoriteFolder = {
   favorites: Favorite[],
 }
 
-const FAVORITES: (FavoriteFolder | Favorite)[] = [
-  {
-    title: "My Friends' Websites",
-    favorites: [
-      {
-        url: 'https://www.handsomekrish.live/',
-        title: 'DJ Handsome Krish',
-      },
-      {
-        url: 'https://jackmcintoshthomson.com/',
-        title: 'Jack McIntosh Thomson',
-      },
-      {
-        url: 'https://matthewritch.com/',
-        title: 'Matthew Ritch',
-      },
-    ],
-  },
-  {
-    title: 'Websites I Like',
-    favorites: [
-      {
-        url: 'https://toshihak.lolipop.jp/index.html',
-        title: "Someone in Japan's website that's been online since 1997",
-      },
-    ]
-  }
-]
-
 @customElement('internet-explorer')
 export class InternetExplorer extends Explorer<string | LinkNode> {
   static styles = [
     ...Explorer.styles,
     css`
+      #website {
+        border: 1px groove rgb(199, 197, 178);
+        color-scheme: light;
+        width: 100%;
+      }
+
       .favorite-icon {
         align-items: center;
         cursor: pointer;
@@ -139,16 +118,10 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
       .website-wrapper {
         display: flex;
         flex-grow: 1;
-      }
-
-      iframe {
-        border: 1px groove rgb(199, 197, 178);
-        color-scheme: light;
-        width: 100%;
       }`
   ]
 
-  @query('iframe')
+  @query('#website')
   frame!: HTMLIFrameElement
 
   @queryAll('.favorite-icon')
@@ -174,6 +147,8 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
 
   @state()
   showExperimentalWarning = true
+
+  private favorites: (FavoriteFolder | Favorite)[] = []
 
   protected toolbarSpec: ToolbarMenu[] = [
     {
@@ -291,24 +266,37 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
     },
     {
       text: 'Favorites',
-      items: this.getFavoritesMenuItems(FAVORITES),
+      items: this.getFavoritesMenuItems(this.favorites),
     },
     this.toolbarHelpMenu('Internet Explorer', () => this.spawnDialog(InternetExplorerAbout)),
   ]
 
+  private favoritesLoaderTask = new Task(this, {
+    task: async ([src], {signal}) => {
+      const favoritesResponse = await fetch(src, {signal})
+
+      if (!favoritesResponse.ok) {
+        alertDialog(this, 'Error', 'Failed to load Favorites.')
+      }
+
+      const favoritesJson = await favoritesResponse.json() as { favorites: (FavoriteFolder | Favorite)[] }
+      this.favorites = favoritesJson['favorites']
+    },
+    args: () => ['/data/_ie.favorites.json'],
+  })
+
+  connectedCallback() {
+    super.connectedCallback()
+    window.addEventListener('blur', this.handleFrameFocus)
+  }
+
   firstUpdated() {
     super.firstUpdated()
+  }
 
-    this.frame.addEventListener('load', () => {
-      this.isLoading = false
-      this.getFrameDocument()?.addEventListener('click', () => this.dispatchEvent(activeWindowChangeEvent()))
-    })
-
-    window.addEventListener('blur', () => {
-      if ('activeElement' in this.renderRoot && this.renderRoot.activeElement === this.frame) {
-        this.closeToolbar()
-      }
-    })
+  disconnectedCallback() {
+    super.disconnectedCallback()
+    window.removeEventListener('blur', this.handleFrameFocus)
   }
 
   getMinimumDimensions(): Partial<Dimensions> {
@@ -323,7 +311,7 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
     playSound(SystemSound.Click).then(async () => {
       let newPathToUse: string | LinkNode | undefined
 
-      if (newPath.startsWith('C:')) {
+      if (newPath.startsWith(getSystemFileName(SystemFolder.Root))) {
         const parts = newPath.split('\\')
         parts.pop()
         const path = parts.join('\\')
@@ -399,14 +387,14 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
   protected getSidebarContent() {
     return html`
       <div class="favorites-icons">
-        ${this.buildFavoritesPanel(FAVORITES)}
+        ${this.buildFavoritesPanel(this.favorites)}
       </div>`
   }
 
   protected getMainContent() {
     return html`
       <div class="website-wrapper">
-        <iframe src="${this.getTruePath(false)}"></iframe>
+        <iframe id="website" src="${this.getTruePath(false)}" @load="${this.handlePageLoad}"></iframe>
       </div>`
   }
 
@@ -532,5 +520,107 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
       .forEach(e => e.classList.remove('active'))
 
     this.navigate(favorite.url)
+  }
+
+  private handlePageLoad() {
+    this.isLoading = false
+    this.getFrameDocument()?.addEventListener('click', () => this.dispatchEvent(activeWindowChangeEvent()))
+  }
+
+  private handleFrameFocus() {
+    if ('activeElement' in this.renderRoot && this.renderRoot.activeElement === this.frame) {
+      this.closeToolbar()
+    }
+  }
+
+  private getFallbackContent(text: string): TemplateResult<1> {
+    return html`
+      <div class="app" @click="${super.handleClick}">
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></win32-toolbar>
+        <div class="content">
+          <div class="navigation">
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/explorer/back.png"/>
+              <span>Back</span>
+            </button>
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/explorer/forward.png"/>
+            </button>
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/internet-explorer/stop.png"/>
+            </button>
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/internet-explorer/refresh.png"/>
+            </button>
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/internet-explorer/home.png"/>
+            </button>
+            <div class="divider"></div>
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/internet-explorer/favorites.png"/>
+              <span>Favorites</span>
+            </button>
+            <div class="divider"></div>
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/internet-explorer/print.png"/>
+            </button>
+          </div>
+          <div class="navigation">
+            <span class="address">Address</span>
+            <div class="address-bar">
+              <img src="/img/internet-explorer/default.ico"/>
+              <input type="text" id="pathInput"/>
+            </div>
+            <button type="button" id="goButton" class="tool-button" disabled>
+              <img src="/img/explorer/go.png"/>
+              <span>Go</span>
+            </button>
+          </div>
+          <div class="explorer">
+            <div id="sidebar" style="${styleMap({width: `${Explorer.sidebarWidth}px`})}">
+              <div class="sidebar-header">
+                Favorites
+                <button type="button" id="closeButton" class="tool-button" disabled>
+                  <img src="/img/explorer/x.png"/>
+                </button>
+              </div>
+              <div class="favorites-icons">
+                ${text}
+              </div>
+            </div>
+            <div class="explorer-divider"></div>
+            <div class="website-wrapper">
+              ${text}
+            </div>
+          </div>
+        </div>
+        <div class="status-bar">
+          <p class="status-bar-field">
+            <img src="/img/internet-explorer/default.ico"/>
+            <span class="loading-text">
+              ${text}
+            </span>
+          </p>
+          <p class="status-bar-field loading-bar">
+            <progress max="100" value="${Math.floor(Math.random() * 100)}"></progress>
+          </p>
+          <p class="status-bar-field blank"></p>
+          <p class="status-bar-field blank"></p>
+          <p class="status-bar-field blank"></p>
+          <p class="status-bar-field blank"></p>
+          <p class="status-bar-field blank"></p>
+          <p class="status-bar-field internet">
+            <img src="/img/internet-explorer/internet.ico"/>
+            <span>Internet</span>
+          </p></div>
+      </div>`
+  }
+
+  render() {
+    return this.favoritesLoaderTask.render({
+      pending: () => this.getFallbackContent('Loading...'),
+      complete: () => super.render(),
+      error: () => this.getFallbackContent('Error'),
+    })!
   }
 }

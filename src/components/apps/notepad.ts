@@ -5,7 +5,7 @@ import {Win32App} from "../app.ts";
 import dayjs from "dayjs";
 import {closeWindowEvent, launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
 import {AppAbout} from "./dialog/about.ts";
-import {getLinkName, type LinkNode} from "../../lib/fs.ts";
+import {getLinkName, getSystemFileName, type LinkNode, SystemFolder} from "../../lib/fs.ts";
 import {type ToolbarMenu, ToolbarUiElement} from "../ui/toolbar.ts";
 import {type FilePickedHandler, FilePicker} from "./dialog/file-picker.ts";
 import {WindowRestriction} from "../window.ts";
@@ -62,7 +62,7 @@ export class Notepad extends Win32App implements FilePickedHandler {
 
             this.dispatchEvent(launchEvent(() => {
               const filePicker = this.spawnDialog(FilePicker)
-              filePicker.path = 'C:\\Users\\Chad\\My Documents'
+              filePicker.path = getSystemFileName(SystemFolder.MyDocuments)
 
               const plaintextFilterRegex = '[.]txt$'
 

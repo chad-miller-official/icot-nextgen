@@ -112,13 +112,12 @@ export class ImageGallery extends Win32App {
     args: () => [this.fsSpecPath]
   })
 
+  private keyUpListener = this.handleKeyUp.bind(this)
+
   connectedCallback() {
     super.connectedCallback()
     this.tabIndex = 0
-  }
-
-  firstUpdated() {
-    window.addEventListener('keyup', this.handleKeyUp.bind(this))
+    window.addEventListener('keyup', this.keyUpListener)
   }
 
   updated() {
@@ -129,6 +128,7 @@ export class ImageGallery extends Win32App {
 
   disconnectedCallback() {
     super.disconnectedCallback()
+    window.removeEventListener('keyup', this.keyUpListener)
     this.panzoom?.destroy()
     this.stop()
   }
@@ -145,8 +145,21 @@ export class ImageGallery extends Win32App {
   }
 
   private handleKeyUp(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      this.exitSlideshow()
+    // TODO FIXME XXX check if the app is in focus; return early if not
+
+    switch (event.key) {
+      case 'Escape':
+        if (this.isSlideshow) {
+          this.exitSlideshow()
+        }
+
+        break
+      case 'ArrowRight':
+        this.goToNext()
+        break
+      case 'ArrowLeft':
+        this.goToPrevious()
+        break
     }
   }
 
@@ -160,7 +173,6 @@ export class ImageGallery extends Win32App {
   }
 
   private exitSlideshow(): void {
-    window.removeEventListener('keyup', this.handleKeyUp.bind(this))
     this.isSlideshow = false
     this.dispatchEvent(windowPropertyChangeEvent({state: WindowState.Default}))
     this.resetPanzoom()

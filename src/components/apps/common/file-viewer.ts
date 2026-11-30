@@ -10,15 +10,6 @@ export function FileViewer<T extends Win32AppConstructor>(Base: T) {
     protected folderNode?: FolderNode
     protected abstract path: string // This should be a path to an FS spec file
 
-    protected async loadIcons(path: string) {
-      try {
-        return await loadFolderNode(path)
-      } catch (ex: unknown) {
-        alertDialog(this, 'Address Bar', `Windows cannot find '${path}'. Check the spelling and try again.`)
-        return null
-      }
-    }
-
     protected iconLoaderTask = new Task(this, {
       task: async ([src]) => this.onLoadIcons(src),
       args: () => [this.path]
@@ -27,10 +18,10 @@ export function FileViewer<T extends Win32AppConstructor>(Base: T) {
     protected abstract navigate(to: string): void
 
     protected async onLoadIcons(path: string): Promise<FolderNode> {
-      const icons = await this.loadIcons(path)
-
-      if (icons) {
-        this.folderNode = icons
+      try {
+        this.folderNode = await loadFolderNode(path)
+      } catch (ex: unknown) {
+        alertDialog(this, 'Address Bar', `Windows cannot find '${path}'. Check the spelling and try again.`)
       }
 
       return this.folderNode!

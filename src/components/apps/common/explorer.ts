@@ -269,12 +269,6 @@ export abstract class Explorer<T> extends Win32App {
   }
 
   render() {
-    const sidebarStyle: any = {}
-
-    if (this.showSidebar) {
-      sidebarStyle.width = `${Explorer.sidebarWidth}px`
-    }
-
     return html`
       <div class="app" @click="${this.handleClick}">
         <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></win32-toolbar>
@@ -303,7 +297,8 @@ export abstract class Explorer<T> extends Win32App {
             </button>
           </form>
           <div class="explorer">
-            <div id="sidebar" class="${this.showSidebar ? '' : 'hidden'}" style="${styleMap(sidebarStyle)}">
+            <div id="sidebar" class="${this.showSidebar ? '' : 'hidden'}"
+                 style="${styleMap({width: `${Explorer.sidebarWidth}px`})}">
               <div class="sidebar-header">
                 Favorites
                 <button type="button" id="closeButton" class="tool-button"

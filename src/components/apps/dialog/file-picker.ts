@@ -5,9 +5,11 @@ import {
   getFileLinkNodes,
   getFolderLinkNodes,
   getLinkName,
+  getSystemFileName,
   type LinkNode,
   linkNodeToIcon,
-  LinkNodeType
+  LinkNodeType,
+  SystemFolder
 } from "../../../lib/fs.ts";
 import {IconViewMode, Win32Icon} from "../../icon.ts";
 import {filePickedEvent} from "../../../lib/events.ts";
@@ -188,6 +190,11 @@ export class FilePicker extends Win32Dialog(FileViewer(Win32App)) {
     }
   }
 
+  connectedCallback() {
+    super.connectedCallback()
+    this.pathStack.push(this.path, true)
+  }
+
   close(): void {
     if (this.delegatingAppId && this.selectedFileLinkNode?.type === LinkNodeType.File) {
       this.dispatchEvent(filePickedEvent({
@@ -225,6 +232,12 @@ export class FilePicker extends Win32Dialog(FileViewer(Win32App)) {
   private handleNavigate(event: SubmitEvent) {
     event.preventDefault()
     this.navigate(this.pathInput.value)
+  }
+
+  private goBack(): void {
+    if (this.pathStack.canGoBack()) {
+      playSound(SystemSound.Click).then(() => this.path = this.pathStack.goBack())
+    }
   }
 
   private handleFileTypeFilterChange(event: Event) {
@@ -335,9 +348,8 @@ export class FilePicker extends Win32Dialog(FileViewer(Win32App)) {
                     <span>Go</span>
                   </button>
                   <div class="divider"></div>
-                  <button type="button" id="backButton" class="tool-button"
-                          ?disabled="${!this.pathStack.canGoBack()}"
-                          @click="${this.pathStack.goBack}">
+                  <button type="button" id="backButton" class="tool-button" ?disabled="${!this.pathStack.canGoBack()}"
+                          @click="${this.goBack}">
                     <img src="/img/explorer/back.png"/>
                   </button>
                   <button type="button" id="upButton" class="tool-button" ?disabled="${!this.canGoUp()}"
@@ -347,22 +359,22 @@ export class FilePicker extends Win32Dialog(FileViewer(Win32App)) {
                 </form>
                 <div class="shortcuts">
                   <button type="button" class="tool-button"
-                          @click="${() => this.navigate('C:\\Users\\Chad\\My Documents')}">
+                          @click="${() => this.navigate(getSystemFileName(SystemFolder.MyDocuments))}">
                     <img src="/img/icons/file-explorer.ico"/>
                     <span>My Documents</span>
                   </button>
                   <button type="button" class="tool-button"
-                          @click="${() => this.navigate('C:\\Users\\Chad\\My Pictures')}">
+                          @click="${() => this.navigate(getSystemFileName(SystemFolder.MyPictures))}">
                     <img src="/img/icons/my-pictures.ico"/>
                     <span>My Pictures</span>
                   </button>
                   <button type="button" class="tool-button"
-                          @click="${() => this.navigate('C:\\Users\\Chad\\My Music')}">
+                          @click="${() => this.navigate(getSystemFileName(SystemFolder.MyMusic))}">
                     <img src="/img/icons/my-music.ico"/>
                     <span>My Music</span>
                   </button>
                   <button type="button" class="tool-button"
-                          @click="${() => this.navigate('C:\\Users\\Chad\\My Videos')}">
+                          @click="${() => this.navigate(getSystemFileName(SystemFolder.MyVideos))}">
                     <img src="/img/icons/my-videos.ico"/>
                     <span>My Videos</span>
                   </button>

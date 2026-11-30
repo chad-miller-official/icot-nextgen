@@ -8,9 +8,20 @@ import {FileExplorerIcon} from "../components/icons/file-explorer-icon.ts";
 import {UnknownIcon} from "../components/icons/unknown-icon.ts";
 import dayjs from "dayjs";
 
+const FILE_SYSTEM_STORE = 'file-system'
+const SYSTEM_FILES: Map<SystemFolder, string> = new Map()
+
 export enum LinkNodeType {
   File = 'file',
   Folder = 'folder',
+}
+
+export enum SystemFolder {
+  Root = 'Root',
+  MyDocuments = 'My Documents',
+  MyMusic = 'My Music',
+  MyPictures = 'My Pictures',
+  MyVideos = 'My Videos',
 }
 
 export type LinkNode = {
@@ -40,7 +51,7 @@ type FsRecord = {
 }
 
 type FsStruct = {
-  $?: FsMetadata,
+  $?: FsMetadata & { systemFile: SystemFolder },
   '.'?: string,
 } & { [dir: string]: FsStruct }
 
@@ -53,6 +64,7 @@ interface IdbSchema extends DBSchema {
 
 let idb: IDBPDatabase<IdbSchema>
 
+// Side effect - this also populates SYSTEM_FILES
 function loadFoldersHelper(prefix: string, cwd: string, fsStruct: FsStruct): FsRecord[] {
   const folders = Object.keys(fsStruct)
     .filter(f => !f.match(/^[.$]$/))
@@ -68,18 +80,15 @@ function loadFoldersHelper(prefix: string, cwd: string, fsStruct: FsStruct): FsR
     folders,
   }
 
+  if (fsStruct.$?.systemFile) {
+    SYSTEM_FILES.set(fsStruct.$.systemFile, record.path)
+  }
+
   const additionalRecords = record.folders
     .map(m => loadFoldersHelper(`${record.path}\\`, m.path, fsStruct[m.path]))
     .flat()
 
   return [record, ...additionalRecords]
-}
-
-async function loadFolders() {
-  const response = await fetch("/data/_folders.json")
-  const folders = await response.json()
-  const root = Object.keys(folders)[0]
-  return loadFoldersHelper('', root, folders[root])
 }
 
 export async function initDb() {
@@ -89,12 +98,16 @@ export async function initDb() {
 
   idb = await openDB<IdbSchema>('chad-db', 1, {
     async upgrade(db) {
-      db.createObjectStore('file-system', {keyPath: 'path'})
+      db.createObjectStore(FILE_SYSTEM_STORE, {keyPath: 'path'})
     }
   })
 
-  const records = await loadFolders()
-  const tx = idb.transaction('file-system', 'readwrite')
+  const response = await fetch("/data/_folders.json")
+  const folders = await response.json()
+  const root = Object.keys(folders)[0]
+  const records = loadFoldersHelper('', root, folders[root])
+
+  const tx = idb.transaction(FILE_SYSTEM_STORE, 'readwrite')
 
   await Promise.all([
     ...records.map(record => tx.store.put(record)),
@@ -104,7 +117,7 @@ export async function initDb() {
 
 export async function loadFolderNode(path: string, omitFileLinks: boolean = false): Promise<FolderNode> {
   path = path.replace(/\\?$/, '')
-  const record = await idb.get('file-system', path)
+  const record = await idb.get(FILE_SYSTEM_STORE, path)
 
   if (!record) {
     throw new Error(`Failed to load file system record: ${path}`)
@@ -158,6 +171,10 @@ export async function loadFolderNode(path: string, omitFileLinks: boolean = fals
     metadata: record.metadata,
     links: [...folderLinks, ...fileLinks],
   }
+}
+
+export function getSystemFileName(file: SystemFolder): string {
+  return SYSTEM_FILES.get(file) || ''
 }
 
 export function getLinkName(linkNode: LinkNode, withExtension = true): string {

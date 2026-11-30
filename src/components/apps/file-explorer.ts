@@ -7,10 +7,12 @@ import {
   getFolderLinkNodes,
   getFormattedTimestamp,
   getLinkName,
+  getSystemFileName,
   type LinkNode,
   linkNodeToIcon,
   LinkNodeType,
-  loadFolderNode
+  loadFolderNode,
+  SystemFolder
 } from "../../lib/fs.ts";
 import {GalleryIcon} from "../icons/gallery-icon.ts";
 import {FileExplorerIcon} from "../icons/file-explorer-icon.ts";
@@ -314,14 +316,12 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   }
 
   protected navigate(newPath: string): void {
-    if (this.path.replace(/\\?$/, '') === newPath.replace(/\\?$/, '')) {
-      return
+    if (this.path.replace(/\\?$/, '') !== newPath.replace(/\\?$/, '')) {
+      playSound(SystemSound.Click).then(() => {
+        this.path = newPath
+        this.pathStack.push(newPath)
+      })
     }
-
-    playSound(SystemSound.Click).then(() => {
-      this.path = newPath
-      this.pathStack.push(newPath)
-    })
   }
 
   protected getNavigationButtons() {
@@ -348,7 +348,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   protected getSidebarContent() {
     return html`
       <ul class="tree-view">
-        ${until(this.buildFileTree('C:'))}
+        ${until(this.buildFileTree(getSystemFileName(SystemFolder.Root)))}
       </ul>`
   }
 
