@@ -197,6 +197,16 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
     super.close()
   }
 
+  protected goUp() {
+    super.goUp()
+    this.selectedFileLinkNode = undefined
+  }
+
+  protected navigate(to: string) {
+    super.navigate(to)
+    this.selectedFileLinkNode = undefined
+  }
+
   private buildIcon(path: LinkNode): Win32Icon {
     const icon = linkNodeToIcon(path)
 
@@ -372,7 +382,9 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
                              ? getLinkName(this.selectedFileLinkNode)
                              : ''}"
                          readonly/>
-                  <button type="button" @click="${this.handlePick}">Open</button>
+                  <button type="button" @click="${this.handlePick}" ?disabled="${!this.selectedFileLinkNode}">
+                    Open
+                  </button>
                   <span>Files of type:</span>
                   <select @change="${this.handleFileTypeFilterChange}">
                     <option value=".*">All Files</option>
