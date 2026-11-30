@@ -110,7 +110,7 @@ export abstract class Explorer<T> extends Win32App {
       }`
   ]
 
-  protected static sidebarWidth = 160
+  protected static sidebarWidth = 210
 
   @property()
   path!: T

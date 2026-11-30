@@ -86,6 +86,8 @@ export abstract class Win32App extends LitElement {
   }
 
   protected handleClick(event: Event): void {
+    this.focus()
+
     if (event.target !== this.toolbar) {
       this.closeToolbar()
       this.getContainedIcons().filter(i => i !== event.target).forEach(i => i.deselect())

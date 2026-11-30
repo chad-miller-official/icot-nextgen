@@ -117,7 +117,11 @@ export class ImageGallery extends Win32App {
   connectedCallback() {
     super.connectedCallback()
     this.tabIndex = 0
-    window.addEventListener('keyup', this.keyUpListener)
+    this.addEventListener('keyup', this.keyUpListener)
+  }
+
+  firstUpdated() {
+    this.focus()
   }
 
   updated() {
@@ -128,7 +132,6 @@ export class ImageGallery extends Win32App {
 
   disconnectedCallback() {
     super.disconnectedCallback()
-    window.removeEventListener('keyup', this.keyUpListener)
     this.panzoom?.destroy()
     this.stop()
   }
@@ -145,8 +148,6 @@ export class ImageGallery extends Win32App {
   }
 
   private handleKeyUp(event: KeyboardEvent): void {
-    // TODO FIXME XXX check if the app is in focus; return early if not
-
     switch (event.key) {
       case 'Escape':
         if (this.isSlideshow) {
@@ -268,7 +269,7 @@ export class ImageGallery extends Win32App {
         const wrapperStyle = {backgroundImage: `url('${folderNode.links[this.currentIndex].physicalPath}')`}
 
         return this.isSlideshow ? html`
-          <div class="app">
+          <div class="app" @click="${this.handleClick}">
             <div class="content">
               <div id="image" class="slideshow" style="${styleMap(wrapperStyle)}" @click="${this.goToNext}"></div>
               <div class="slideshow-controls buttons">
@@ -292,7 +293,7 @@ export class ImageGallery extends Win32App {
               </div>
             </div>
           </div>` : html`
-          <div class="app">
+          <div class="app" @click="${this.handleClick}">
             <div class="content">
               <div class="viewport">
                 <div class="image-wrapper"
