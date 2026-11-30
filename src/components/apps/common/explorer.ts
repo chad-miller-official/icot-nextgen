@@ -85,7 +85,6 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
 
       .explorer-divider {
         background-color: #eee9d5;
-        cursor: col-resize;
         width: 5px;
       }
 
@@ -229,7 +228,6 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
 
   firstUpdated() {
     this.sidebarInteractable = interact('.explorer-divider')
-      .styleCursor(false)
       .draggable({
         startAxis: 'x',
         lockAxis: 'x',
@@ -239,6 +237,9 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
             this.sidebar.style.width = `${newWidth}px`
             Explorer.sidebarWidth = newWidth
           }
+        },
+        cursorChecker() {
+          return 'col-resize'
         }
       })
   }

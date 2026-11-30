@@ -139,7 +139,6 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
         }
 
         &.divider {
-          cursor: col-resize;
           padding: 0;
 
           div {
@@ -276,7 +275,6 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
     super.firstUpdated()
 
     this.tableInteractable = interact('th.divider')
-      .styleCursor(false)
       .draggable({
         startAxis: 'x',
         lockAxis: 'x',
@@ -294,6 +292,9 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
 
             precedingHeader.style.width = `${precedingHeader.offsetWidth + event.dx - TH_PADDING}px`
           }
+        },
+        cursorChecker() {
+          return 'col-resize'
         }
       })
   }

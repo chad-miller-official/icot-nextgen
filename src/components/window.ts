@@ -303,10 +303,12 @@ export class Win32Window extends LitElement {
     }
 
     this.interact = interact(this.windowWrapper)
-      .styleCursor(false)
       .draggable({
         allowFrom: '.title-bar',
         listeners: {move: this.handleDrag.bind(this)},
+        cursorChecker() {
+          return 'default'
+        }
       })
 
     const noHorizontalResize = this.disallowFlags & WindowRestriction.DisallowHorizontalResize
