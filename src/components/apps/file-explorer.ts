@@ -161,7 +161,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   @query('th[data-column=modified]')
   modifiedHeader!: HTMLTableCellElement
 
-  @query('.tree-item.selected')
+  @query('.tree-item > .selected')
   selectedTreeItem?: HTMLElement
 
   @queryAll('th')
