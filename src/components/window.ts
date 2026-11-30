@@ -445,7 +445,7 @@ export class Win32Window extends LitElement {
   }
 
   private updateLastPosition(): void {
-    const positionTrackingName = this.getApp().getPositionTrackingName()
+    const positionTrackingName = this.getApp().getTrackingName()
 
     if (positionTrackingName) {
       Win32Window.lastAppPositions.set(positionTrackingName, {

@@ -248,7 +248,7 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
     this.sidebarInteractable?.unset()
   }
 
-  getPositionTrackingName() {
+  getTrackingName() {
     return 'explorer'
   }
 

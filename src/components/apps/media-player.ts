@@ -255,7 +255,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
     }
   }
 
-  getPositionTrackingName(): string | null {
+  getTrackingName(): string | null {
     return null
   }
 

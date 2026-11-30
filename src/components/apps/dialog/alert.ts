@@ -59,7 +59,7 @@ export class Win32Alert extends Win32Dialog(Win32App) {
     return {width: 356}
   }
 
-  getPositionTrackingName(): string | null {
+  getTrackingName(): string | null {
     return null
   }
 

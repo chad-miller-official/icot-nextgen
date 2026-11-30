@@ -104,9 +104,13 @@ export class Win32Desktop extends LitElement {
     const app = launchData.init()
     app.classList.add('win32-app')
 
-    const appName = app.constructor.name
-    const instanceCount = this.appInstanceCount.get(appName) || 0
-    this.appInstanceCount.set(appName, instanceCount + 1)
+    const trackingName = app.getTrackingName()
+    let instanceCount = 0
+
+    if (trackingName) {
+      instanceCount = this.appInstanceCount.get(trackingName) || 0
+      this.appInstanceCount.set(trackingName, instanceCount + 1)
+    }
 
     const win32Window = new Win32Window()
     win32Window.slot = 'windows'
@@ -118,12 +122,7 @@ export class Win32Desktop extends LitElement {
       win32Window.thumbnail = app.windowIcon
     }
 
-    const positionTrackingName = app.getPositionTrackingName()
-
-    const appLastPosition = positionTrackingName
-      ? Win32Window.lastAppPositions.get(positionTrackingName)
-      : null
-
+    const appLastPosition = trackingName ? Win32Window.lastAppPositions.get(trackingName) : null
     const lastSize = appLastPosition?.size
     const eventSize = launchData.size
     const minSize = app.getMinimumDimensions()

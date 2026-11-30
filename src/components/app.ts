@@ -71,7 +71,7 @@ export abstract class Win32App extends LitElement {
     return {width: APP_DEFAULT_MINIMUM_WIDTH, height: APP_DEFAULT_MINIMUM_HEIGHT}
   }
 
-  getPositionTrackingName(): string | null {
+  getTrackingName(): string | null {
     return this.constructor.name
   }
 
