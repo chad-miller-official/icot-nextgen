@@ -6,7 +6,7 @@ import type {Win32App} from "../app.ts";
 @customElement('internet-explorer-icon')
 export class InternetExplorerIcon extends Win32Icon {
   icon = {
-    small: '/img/icons/small/internet-explorer.ico', // TODO change to actual small icon
+    small: '/img/icons/small/html-file-small.ico',
     large: '/img/icons/html-file.ico',
   }
 

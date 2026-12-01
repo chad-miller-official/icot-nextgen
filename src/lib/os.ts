@@ -5,7 +5,7 @@ import {WindowRestriction} from "../components/window.ts";
 
 export enum SystemSound {
   Click = '/audio/click.wav',
-  Ding = '/audio/error.wav', // TODO FIXME XXX CHANGE TO ACTUAL SOUND
+  Ding = '/audio/ding.wav',
   Error = '/audio/error.wav',
 }
 

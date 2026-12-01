@@ -437,7 +437,7 @@ export class Win32Window extends LitElement {
         this.active = !this.active
         blinkCounter++
 
-        if (blinkCounter > 10) {
+        if (blinkCounter > 9) {
           clearInterval(blinkTimer)
           this.dispatchEvent(activeWindowChangeEvent())
           resolve()
