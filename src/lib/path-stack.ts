@@ -1,6 +1,13 @@
 export class PathStack<T> {
-  private stack: T[] = []
+  protected stack: T[] = []
   private idx: number = 0
+
+  constructor(pathStack?: PathStack<T>) {
+    if (pathStack) {
+      this.stack = structuredClone(pathStack.stack)
+      this.idx = pathStack.idx
+    }
+  }
 
   push(item: T, noInc = false): void {
     if (!noInc) {
@@ -8,11 +15,6 @@ export class PathStack<T> {
     }
 
     this.stack.push(item)
-  }
-
-  removeMostRecent(): void {
-    this.idx--
-    this.stack.pop()
   }
 
   canGoBack(): boolean {

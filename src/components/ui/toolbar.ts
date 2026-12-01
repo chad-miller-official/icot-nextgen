@@ -25,9 +25,11 @@ export type ToolbarMenuItem = {
 
 export type ToolbarMenu = {
   text: string,
-  items: (ToolbarMenuItem | ToolbarUiElement | ToolbarMenu)[],
+  items: ToolbarItem[] | (() => ToolbarItem[]),
   selectedStyle?: ToolbarSelectionStyle,
 }
+
+type ToolbarItem = ToolbarMenuItem | ToolbarUiElement | ToolbarMenu
 
 @customElement('win32-toolbar')
 export class Win32Toolbar extends LitElement {
@@ -184,12 +186,18 @@ export class Win32Toolbar extends LitElement {
   }
 
   private buildMenu(menu: ToolbarMenu, additionalClasses?: string): TemplateResult {
+    let items = menu.items
+
+    if (typeof items === 'function') {
+      items = items()
+    }
+
     return html`
       <li class="toolbar-menu ${additionalClasses}" @click="${this.handleItemClick}"
           @mouseenter="${this.handleMouseEnter}">
         <span>${menu.text}</span>
         <ul class="toolbar-menu-items">
-          ${menu.items.map(item => {
+          ${items.map(item => {
             if (item === ToolbarUiElement.DIVIDER) {
               return html`
                 <hr/>`

@@ -1,6 +1,6 @@
 import {customElement, property, query, queryAll, state} from "lit/decorators.js";
 import {css, html, nothing, type TemplateResult} from "lit";
-import {activeWindowChangeEvent, launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
+import {launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
 import {type ToolbarMenu, type ToolbarMenuItem, ToolbarUiElement} from "../ui/toolbar.ts";
 import {getSystemFolderName, type LinkNode, loadFolderNode, SystemFolder} from "../../lib/fs.ts";
 import {alertDialog, playSound, SystemSound, warnDialog} from "../../lib/os.ts";
@@ -168,8 +168,6 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
                   internetExplorer.showAddressBar = this.showAddressBar
                   internetExplorer.showStandardButtons = this.showStandardButtons
                   internetExplorer.showStatusBar = this.showStatusBar
-                  internetExplorer.pathStack = this.pathStack
-                  internetExplorer.pathStack.removeMostRecent()
 
                   return internetExplorer
                 }))
@@ -266,7 +264,7 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
     },
     {
       text: 'Favorites',
-      items: this.getFavoritesMenuItems(this.favorites),
+      items: () => this.getFavoritesMenuItems(this.favorites),
     },
     this.toolbarHelpMenu('Internet Explorer', () => this.spawnDialog(InternetExplorerAbout)),
   ]
@@ -279,25 +277,13 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
         alertDialog(this, 'Error', 'Failed to load Favorites.')
       }
 
-      const favoritesJson = await favoritesResponse.json() as { favorites: (FavoriteFolder | Favorite)[] }
+      const favoritesJson = await favoritesResponse.json() as {
+        favorites: (FavoriteFolder | Favorite)[]
+      }
       this.favorites = favoritesJson['favorites']
     },
     args: () => ['/data/_ie.favorites.json'],
   })
-
-  connectedCallback() {
-    super.connectedCallback()
-    window.addEventListener('blur', this.handleFrameFocus)
-  }
-
-  firstUpdated() {
-    super.firstUpdated()
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback()
-    window.removeEventListener('blur', this.handleFrameFocus)
-  }
 
   getMinimumDimensions(): Partial<Dimensions> {
     return {width: 400, height: 320}
@@ -394,7 +380,8 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
   protected getMainContent() {
     return html`
       <div class="website-wrapper">
-        <iframe id="website" src="${this.getTruePath(false)}" @load="${this.handlePageLoad}"></iframe>
+        <iframe id="website" src="${this.getTruePath(false)}"
+                @load="${this.handlePageLoad}"></iframe>
       </div>`
   }
 
@@ -524,19 +511,14 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
 
   private handlePageLoad() {
     this.isLoading = false
-    this.getFrameDocument()?.addEventListener('click', () => this.dispatchEvent(activeWindowChangeEvent()))
-  }
-
-  private handleFrameFocus() {
-    if ('activeElement' in this.renderRoot && this.renderRoot.activeElement === this.frame) {
-      this.closeToolbar()
-    }
+    this.getFrameDocument()?.addEventListener('click', this.handleClick.bind(this))
   }
 
   private getFallbackContent(text: string): TemplateResult<1> {
     return html`
       <div class="app" @click="${super.handleClick}">
-        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></win32-toolbar>
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"
+                       logo="/img/logo.png"></win32-toolbar>
         <div class="content">
           <div class="navigation">
             <button type="button" class="tool-button" disabled>
