@@ -5,13 +5,12 @@ import {
   ACTIVE_WINDOW_CHANGE_EVENT,
   CLOSE_WINDOW_EVENT,
   FILE_PICKED_EVENT,
-  type FilePicked,
+  type FilePicked, type FilePickedHandler,
   type Launch,
   LAUNCH_EVENT
 } from "../lib/events.ts";
 import {Win32Window, WindowRestriction} from "./window.ts";
 import {Win32App} from "./app.ts";
-import type {FilePickedHandler} from "./apps/dialog/file-picker.ts";
 
 @customElement('win32-desktop')
 export class Win32Desktop extends LitElement {
@@ -101,49 +100,50 @@ export class Win32Desktop extends LitElement {
   private handleLaunch(event: Event): void {
     const launchData = (event as CustomEvent<Launch>).detail
 
-    const app = launchData.init()
-    app.classList.add('win32-app')
+    launchData.init().then(app => {
+      app.classList.add('win32-app')
 
-    const trackingName = app.getTrackingName()
-    let instanceCount = 0
+      const trackingName = app.getTrackingName()
+      let instanceCount = 0
 
-    if (trackingName) {
-      instanceCount = this.appInstanceCount.get(trackingName) || 0
-      this.appInstanceCount.set(trackingName, instanceCount + 1)
-    }
-
-    const win32Window = new Win32Window()
-    win32Window.slot = 'windows'
-    win32Window.classList.add('win32-window')
-    win32Window.title = app.windowTitle
-    win32Window.disallowFlags = launchData.disallowFlags || WindowRestriction.AllowAll
-
-    if (app.windowIcon) {
-      win32Window.thumbnail = app.windowIcon
-    }
-
-    const appLastPosition = trackingName ? Win32Window.lastAppPositions.get(trackingName) : null
-    const lastSize = appLastPosition?.size
-    const eventSize = launchData.size
-    const minSize = app.getMinimumDimensions()
-
-    win32Window.size = {
-      width: lastSize?.width || eventSize?.width || minSize.width,
-      height: lastSize?.height || eventSize?.height || minSize.height,
-    }
-
-    win32Window.minSize = minSize
-    const location = launchData.location
-
-    if (location !== 'center') {
-      win32Window.location = {
-        x: (appLastPosition?.location.x || location?.x || 0) + (instanceCount > 0 ? 16 : 0),
-        y: (appLastPosition?.location.y || location?.y || 0) + (instanceCount > 0 ? 16 : 0),
+      if (trackingName) {
+        instanceCount = this.appInstanceCount.get(trackingName) || 0
+        this.appInstanceCount.set(trackingName, instanceCount + 1)
       }
-    }
 
-    win32Window.append(app)
-    this.append(win32Window)
+      const win32Window = new Win32Window()
+      win32Window.slot = 'windows'
+      win32Window.classList.add('win32-window')
+      win32Window.title = app.windowTitle
+      win32Window.disallowFlags = launchData.disallowFlags || WindowRestriction.AllowAll
+
+      if (app.windowIcon) {
+        win32Window.thumbnail = app.windowIcon
+      }
+
+      const appLastPosition = trackingName ? Win32Window.lastAppPositions.get(trackingName) : null
+      const lastSize = appLastPosition?.size
+      const eventSize = launchData.size
+      const minSize = app.getMinimumDimensions()
+
+      win32Window.size = {
+        width: lastSize?.width || eventSize?.width || minSize.width,
+        height: lastSize?.height || eventSize?.height || minSize.height,
+      }
+
+      win32Window.minSize = minSize
+      const location = launchData.location
+
+      if (location !== 'center') {
+        win32Window.location = {
+          x: (appLastPosition?.location.x || location?.x || 0) + (instanceCount > 0 ? 16 : 0),
+          y: (appLastPosition?.location.y || location?.y || 0) + (instanceCount > 0 ? 16 : 0),
+        }
+      }
+
+      win32Window.append(app)
+      this.append(win32Window)
+    })
   }
 
   private handleFilePicked(event: Event): void {

@@ -1,7 +1,5 @@
-import {MediaPlayer} from "../apps/media-player.ts";
 import {customElement} from "lit/decorators.js";
 import {Win32Icon} from "../icon.ts";
-import type {Win32App} from "../app.ts";
 import {getFileExtension, getLinkName} from "../../lib/fs.ts";
 import {WindowRestriction} from "../window.ts";
 
@@ -28,8 +26,9 @@ export class MediaIcon extends Win32Icon {
     }
   }
 
-  getAppInstance(): Win32App {
-    const mediaPlayer = new MediaPlayer()
+  async getAppInstance() {
+    const module = await import('../apps/media-player.ts')
+    const mediaPlayer = new module.MediaPlayer()
 
     if (this.fileLinkNode) {
       mediaPlayer.fileLinkNode = this.fileLinkNode

@@ -5,7 +5,7 @@ import {styleMap} from "lit/directives/style-map.js";
 import {property, query, state} from "lit/decorators.js";
 import {PathStack} from "../../../lib/path-stack.ts";
 import {EXTENDED_UI_STYLE} from "../../ui/styles.ts";
-import {closeWindowEvent, launchEvent} from "../../../lib/events.ts";
+import {closeWindowEvent, type Launch, launchEvent} from "../../../lib/events.ts";
 import {WindowRestriction} from "../../window.ts";
 import {playSound, SystemSound} from "../../../lib/os.ts";
 import type {Interactable} from "@interactjs/types";
@@ -184,7 +184,7 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
     }
   }
 
-  protected toolbarHelpMenu<T extends Win32App>(aboutName: string, aboutApp: () => T) {
+  protected toolbarHelpMenu(aboutName: string, aboutApp: Pick<Launch, 'init'>['init']) {
     return {
       text: 'Help',
       items: [

@@ -1,7 +1,5 @@
 import {Win32Icon} from "../icon.ts";
 import {customElement} from "lit/decorators.js";
-import {InternetExplorer} from "../apps/internet-explorer.ts";
-import type {Win32App} from "../app.ts";
 
 @customElement('internet-explorer-icon')
 export class InternetExplorerIcon extends Win32Icon {
@@ -19,8 +17,9 @@ export class InternetExplorerIcon extends Win32Icon {
     }
   }
 
-  getAppInstance(): Win32App {
-    const internetExplorer = new InternetExplorer()
+  async getAppInstance() {
+    const module = await import('../apps/internet-explorer.ts')
+    const internetExplorer = new module.InternetExplorer()
 
     if (this.fileLinkNode) {
       internetExplorer.path = this.fileLinkNode

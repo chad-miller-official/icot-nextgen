@@ -20,15 +20,12 @@ import {DEFAULT_WINDOW_ICON, FileViewer} from "../common/file-viewer.ts";
 import {Win32Dialog} from "./dialog.ts";
 import type {Dimensions} from "../../window.ts";
 import {BasicNavigable} from "../common/basic-navigable.ts";
+import {until} from "lit/directives/until.js";
 
 export type FileTypeFilter = {
   regex: string,
   label: string,
   selected?: boolean,
-}
-
-export interface FilePickedHandler {
-  handleFilePicked(linkNode?: LinkNode): void
 }
 
 @customElement('file-picker')
@@ -60,7 +57,7 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
         display: flex;
         gap: 7px;
         height: 100%;
-        padding: 0 8px 0 4px;
+        padding: 0 8px 0 6px;
       }
 
       #pathInput {
@@ -207,8 +204,8 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
     this.selectedFileLinkNode = undefined
   }
 
-  private buildIcon(path: LinkNode): Win32Icon {
-    const icon = linkNodeToIcon(path)
+  private async buildIcon(path: LinkNode): Promise<Win32Icon> {
+    const icon = await linkNodeToIcon(path)
 
     icon.viewMode = IconViewMode.List
     icon.selected = path.physicalPath === this.selectedFileLinkNode?.physicalPath
@@ -371,8 +368,8 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
                 </div>
                 <div class="file-explorer-container">
                   <div id="fileExplorer">
-                    ${getFolderLinkNodes(folderNode).map(this.buildIcon.bind(this))}
-                    ${files.map(this.buildIcon.bind(this))}
+                    ${getFolderLinkNodes(folderNode).map(f => until(this.buildIcon(f)))}
+                    ${files.map(f => until(this.buildIcon(f)))}
                   </div>
                 </div>
                 <div class="controls">

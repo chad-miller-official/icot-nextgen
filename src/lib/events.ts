@@ -6,7 +6,7 @@ import type {Dimensions, Point} from "@interactjs/core/types";
 export const LAUNCH_EVENT = 'launch'
 
 export type Launch = {
-  init: () => Win32App,
+  init: () => Promise<Win32App>,
   size?: Partial<Dimensions>,
   location?: Partial<Point> | 'center',
   disallowFlags?: number,
@@ -57,6 +57,10 @@ export const FILE_PICKED_EVENT = 'file-picked'
 export type FilePicked = {
   targetAppId: string,
   fileLinkNode?: LinkNode,
+}
+
+export interface FilePickedHandler {
+  handleFilePicked(linkNode?: LinkNode): void
 }
 
 export function filePickedEvent(props: FilePicked): CustomEvent<FilePicked> {

@@ -1,5 +1,4 @@
 import {launchEvent} from "./lib/events.ts";
-import {Notepad} from "./components/apps/notepad.ts";
 import {initDb, LinkNodeType} from "./lib/fs.ts";
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -11,10 +10,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     splash.classList.add('hidden')
   })
 
+
   document.querySelector('#desktop')!.dispatchEvent(
-    launchEvent(
-      () => {
-        const notepad = new Notepad()
+    launchEvent(async () => {
+        const module = await import('./components/apps/notepad.ts')
+        const notepad = new module.Notepad()
 
         notepad.fileLinkNode = {
           type: LinkNodeType.File,
@@ -34,7 +34,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           width: 550,
           height: 500,
         },
-      },
-    ),
+      })
   )
 })

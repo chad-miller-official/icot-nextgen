@@ -1,7 +1,5 @@
-import {customElement, property} from "lit/decorators.js";
+import {customElement} from "lit/decorators.js";
 import {Win32Icon} from "../icon.ts";
-import type {Win32App} from "../app.ts";
-import {ImageGallery} from "../apps/image-gallery.ts";
 
 @customElement('gallery-icon')
 export class GalleryIcon extends Win32Icon {
@@ -9,9 +7,6 @@ export class GalleryIcon extends Win32Icon {
     small: '/img/icons/small/gallery-small.ico',
     large: '/img/icons/gallery.ico',
   }
-
-  @property({type: String})
-  fsSpecPath!: string
 
   getLaunchOptions() {
     return {
@@ -22,10 +17,11 @@ export class GalleryIcon extends Win32Icon {
     }
   }
 
-  getAppInstance(): Win32App {
-    const imageGallery = new ImageGallery()
+  async getAppInstance() {
+    const module = await import('../apps/image-gallery.ts')
+    const imageGallery = new module.ImageGallery()
     imageGallery.fileLinkNode = this.fileLinkNode
-    imageGallery.fsSpecPath = this.fsSpecPath
+    imageGallery.fsSpecPath = this.cwdSpecPath!
     return imageGallery
   }
 }

@@ -1,11 +1,5 @@
-import {MediaIcon} from "../components/icons/media-icon.ts";
-import {InternetExplorerIcon} from "../components/icons/internet-explorer-icon.ts";
-import {GalleryIcon} from "../components/icons/gallery-icon.ts";
-import {PlainTextIcon} from "../components/icons/plaintext-icon.ts";
 import {type IconGraphic, Win32Icon} from "../components/icon.ts";
 import {type DBSchema, type IDBPDatabase, openDB} from "idb";
-import {FileExplorerIcon} from "../components/icons/file-explorer-icon.ts";
-import {UnknownIcon} from "../components/icons/unknown-icon.ts";
 import dayjs from "dayjs";
 
 const FILE_SYSTEM_STORE = 'file-system'
@@ -215,7 +209,7 @@ export function getFolderLinkNodes(folderNode: FolderNode): LinkNode[] {
   return folderNode.links.filter(f => f.type === LinkNodeType.Folder)
 }
 
-export function linkNodeToIcon(linkNode: LinkNode): Win32Icon {
+export async function linkNodeToIcon(linkNode: LinkNode): Promise<Win32Icon> {
   const title = getLinkName(linkNode)
   let icon: Win32Icon
 
@@ -225,7 +219,7 @@ export function linkNodeToIcon(linkNode: LinkNode): Win32Icon {
     switch (extension) {
       case 'wav':
       case 'mp3':
-        icon = new MediaIcon()
+        icon = await import('../components/icons/media-icon.ts').then(module => new module.MediaIcon())
 
         icon.icon = {
           small: '/img/icons/audio.ico',
@@ -235,7 +229,7 @@ export function linkNodeToIcon(linkNode: LinkNode): Win32Icon {
         break
       case 'mp4':
       case 'webm':
-        icon = new MediaIcon()
+        icon = await import('../components/icons/media-icon.ts').then(module => new module.MediaIcon())
 
         icon.icon = {
           small: '/img/icons/video.ico',
@@ -244,19 +238,19 @@ export function linkNodeToIcon(linkNode: LinkNode): Win32Icon {
 
         break
       case 'html':
-        icon = new InternetExplorerIcon()
+        icon = await import('../components/icons/internet-explorer-icon.ts').then(module => new module.InternetExplorerIcon())
         break
       case 'jpg':
-        icon = new GalleryIcon()
+        icon = await import('../components/icons/gallery-icon.ts').then(module => new module.GalleryIcon())
         break
       case 'txt':
-        icon = new PlainTextIcon()
+        icon = await import('../components/icons/plaintext-icon.ts').then(module => new module.PlainTextIcon())
         break
       default:
-        icon = new UnknownIcon()
+        icon = await import('../components/icons/unknown-icon.ts').then(module => new module.UnknownIcon())
     }
   } else {
-    icon = new FileExplorerIcon()
+    icon = await import('../components/icons/file-explorer-icon.ts').then(module => new module.FileExplorerIcon())
   }
 
   icon.fileLinkNode = linkNode

@@ -1,7 +1,5 @@
 import {customElement} from "lit/decorators.js";
 import {Win32Icon} from "../icon.ts";
-import {FileExplorer} from "../apps/file-explorer.ts";
-import type {Win32App} from "../app.ts";
 
 @customElement('file-explorer-icon')
 export class FileExplorerIcon extends Win32Icon {
@@ -19,8 +17,9 @@ export class FileExplorerIcon extends Win32Icon {
     }
   }
 
-  getAppInstance(): Win32App {
-    const fileExplorer = new FileExplorer()
+  async getAppInstance() {
+    const module = await import('../apps/file-explorer.ts')
+    const fileExplorer = new module.FileExplorer()
 
     if (this.fileLinkNode) {
       fileExplorer.path = this.fileLinkNode.physicalPath

@@ -3,7 +3,6 @@ import {Win32Dialog} from "./dialog.ts";
 import {Win32App} from "../../app.ts";
 import {css, html} from "lit";
 import {launchEvent} from "../../../lib/events.ts";
-import {InternetExplorer} from "../internet-explorer.ts";
 
 @customElement('internet-explorer-about')
 export class InternetExplorerAbout extends Win32Dialog(Win32App) {
@@ -70,8 +69,9 @@ export class InternetExplorerAbout extends Win32Dialog(Win32App) {
   windowTitle = 'About Internet Explorer'
 
   handleCopyrightClick(): void {
-    this.dispatchEvent(launchEvent(() => {
-      const ie = new InternetExplorer()
+    this.dispatchEvent(launchEvent(async () => {
+      const module = await import('../internet-explorer.ts')
+      const ie = new module.InternetExplorer()
       ie.path = 'https://web.archive.org/web/20030828184444/http://www.microsoft.com/isapi/redir.dll?prd=ie&pver=6.0&ar=aboutie&sba=copyr'
       return ie
     }))

@@ -6,7 +6,6 @@ import {getSystemFolderName, type LinkNode, loadFolderNode, SystemFolder} from "
 import {alertDialog, playSound, SystemSound, warnDialog} from "../../lib/os.ts";
 import {Explorer} from "./common/explorer.ts";
 import {type Dimensions, WindowState} from "../window.ts";
-import {InternetExplorerAbout} from "./dialog/ie-about.ts";
 import {Task} from "@lit/task";
 import {styleMap} from "lit/directives/style-map.js";
 
@@ -160,18 +159,16 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
             {
               text: 'Window',
               shortcut: 'Ctrl+N',
-              action: () => {
-                this.dispatchEvent(launchEvent(() => {
-                  const internetExplorer = new InternetExplorer()
+              action: () => this.dispatchEvent(launchEvent(() => new Promise(resolve => {
+                const internetExplorer = new InternetExplorer()
 
-                  internetExplorer.path = this.path
-                  internetExplorer.showAddressBar = this.showAddressBar
-                  internetExplorer.showStandardButtons = this.showStandardButtons
-                  internetExplorer.showStatusBar = this.showStatusBar
+                internetExplorer.path = this.path
+                internetExplorer.showAddressBar = this.showAddressBar
+                internetExplorer.showStandardButtons = this.showStandardButtons
+                internetExplorer.showStatusBar = this.showStatusBar
 
-                  return internetExplorer
-                }))
-              }
+                resolve(internetExplorer)
+              })))
             },
           ],
         },
@@ -266,7 +263,10 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
       text: 'Favorites',
       items: () => this.getFavoritesMenuItems(this.favorites),
     },
-    this.toolbarHelpMenu('Internet Explorer', () => this.spawnDialog(InternetExplorerAbout)),
+    this.toolbarHelpMenu('Internet Explorer', async () => {
+      const module = await import('./dialog/ie-about.ts')
+      return this.spawnDialog(module.InternetExplorerAbout)
+    }),
   ]
 
   private favoritesLoaderTask = new Task(this, {
