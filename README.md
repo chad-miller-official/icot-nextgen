@@ -109,11 +109,6 @@ An Application is a component that contains three sub-components:
 
 The Toolbar and Status Bar are optional. The primary application content is not.
 
-#### Full-screen applications
-
-If an Application is launched with `fullscreen: true` in its launch options, then it is launched with no encapsulating
-window, and is inserted into the Desktop's `fullscreen` slot. All other behavior remains the same.
-
 ## Kernel space vs user space
 
 The Desktop, Icon, and Window components comprise "kernel space". They form the basis of the "operating system".
