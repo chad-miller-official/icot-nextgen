@@ -18,6 +18,7 @@ export function BasicNavigable<T extends Win32AppConstructor>(Base: T) {
       if (this.path.replace(/\\?$/, '') !== newPath.replace(/\\?$/, '')) {
         playSound(SystemSound.Click).then(() => {
           this.path = newPath
+          this.pathStack.truncate()
           this.pathStack.push(newPath)
         })
       }

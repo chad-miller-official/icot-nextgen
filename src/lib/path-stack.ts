@@ -1,6 +1,6 @@
 export class PathStack<T> {
   protected stack: T[] = []
-  private idx: number = 0
+  private idx: number = -1
 
   constructor(pathStack?: PathStack<T>) {
     if (pathStack) {
@@ -9,11 +9,12 @@ export class PathStack<T> {
     }
   }
 
-  push(item: T, noInc = false): void {
-    if (!noInc) {
-      this.idx++
-    }
+  truncate(): void {
+    this.stack.length = this.idx + 1
+  }
 
+  push(item: T): void {
+    this.idx++
     this.stack.push(item)
   }
 

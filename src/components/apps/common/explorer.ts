@@ -223,7 +223,7 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
 
   connectedCallback() {
     super.connectedCallback()
-    this.pathStack.push(this.path, true)
+    this.pathStack.push(this.path)
   }
 
   firstUpdated() {

@@ -180,7 +180,7 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
 
   connectedCallback() {
     super.connectedCallback()
-    this.pathStack.push(this.path, true)
+    this.pathStack.push(this.path)
   }
 
   close(): void {

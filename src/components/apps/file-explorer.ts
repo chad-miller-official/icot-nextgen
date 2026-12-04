@@ -422,7 +422,10 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
     const icon = await linkNodeToIcon(path)
 
     if (path.type === LinkNodeType.Folder) {
-      icon.ondblclick = () => this.navigate(icon.fileLinkNode!.physicalPath)
+      icon.ondblclick = (event) => {
+        event.stopPropagation()
+        this.navigate(icon.fileLinkNode!.physicalPath)
+      }
     }
 
     icon.cwdSpecPath = this.path
