@@ -391,10 +391,6 @@ export class Win32Window extends LitElement {
     return this.app[0]
   }
 
-  setActive() {
-    this.active = true
-  }
-
   setInactive() {
     this.active = false
   }
