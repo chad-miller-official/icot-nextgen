@@ -10,32 +10,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     splash.classList.add('hidden')
   })
 
-  import('./components/apps/notepad.ts').then(module => {
-    document.querySelector('#desktop')!.dispatchEvent(
-      launchEvent(
-        () => {
-          const notepad = new module.Notepad()
 
-          notepad.fileLinkNode = {
-            type: LinkNodeType.File,
-            physicalPath: '/fs/plaintext/Welcome to my zone.txt',
-            logicalPath: 'C:\\Users\\Chad\\My Documents\\Welcome to my zone.txt',
-          }
+  document.querySelector('#desktop')!.dispatchEvent(
+    launchEvent(async () => {
+        const module = await import('./components/apps/notepad.ts')
+        const notepad = new module.Notepad()
 
-          notepad.windowTitle = 'Notepad - Welcome to my zone'
-          return new Promise(resolve => resolve(notepad))
+        notepad.fileLinkNode = {
+          type: LinkNodeType.File,
+          physicalPath: '/fs/plaintext/Welcome to my zone.txt',
+          logicalPath: 'C:\\Users\\Chad\\My Documents\\Welcome to my zone.txt',
+        }
+
+        notepad.windowTitle = 'Notepad - Welcome to my zone'
+        return notepad
+      },
+      {
+        location: {
+          x: 260,
+          y: 60
         },
-        {
-          location: {
-            x: 260,
-            y: 60
-          },
-          size: {
-            width: 550,
-            height: 500,
-          },
+        size: {
+          width: 550,
+          height: 500,
         },
-      ),
-    )
-  })
+      })
+  )
 })

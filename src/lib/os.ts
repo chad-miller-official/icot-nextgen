@@ -1,7 +1,7 @@
 import {type Launch, launchEvent} from "./events.ts";
-import {Win32Alert} from "../components/apps/dialog/alert.ts";
 import type {Win32App} from "../components/app.ts";
 import {WindowRestriction} from "../components/window.ts";
+import type {Win32Alert} from "../components/apps/dialog/alert.ts";
 
 export enum SystemSound {
   Click = '/audio/click.wav',
@@ -13,8 +13,9 @@ export function playSound(sound: SystemSound) {
   return new Audio(sound).play()
 }
 
-function getAlertDialog(alerter: Win32App, title: string, message: string): Win32Alert {
-  const alert = alerter.spawnDialog(Win32Alert)
+async function getAlertDialog(alerter: Win32App, title: string, message: string): Promise<Win32Alert> {
+  const module = await import('../components/apps/dialog/alert.ts')
+  const alert = alerter.spawnDialog(module.Win32Alert)
   alert.message = message
   alert.windowTitle = title
   return alert
@@ -41,11 +42,11 @@ export function alertDialog(alerter: Win32App, title: string, message: string) {
 
 export function warnDialog(alerter: Win32App, title: string, message: string, args: Partial<Win32Alert> = {}) {
   alerter.dispatchEvent(
-    launchEvent(() => {
-        const alert = getAlertDialog(alerter, title, message)
+    launchEvent(async () => {
+        const alert = await getAlertDialog(alerter, title, message)
         alert.alertGraphic = '/img/warn.ico'
         alert.silenceId = args.silenceId
-        return new Promise(resolve => resolve(alert))
+        return alert
       },
       getAlertDialogLaunchArgs(message)
     )

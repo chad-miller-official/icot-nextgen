@@ -28,10 +28,6 @@ export type FileTypeFilter = {
   selected?: boolean,
 }
 
-export interface FilePickedHandler {
-  handleFilePicked(linkNode?: LinkNode): void
-}
-
 @customElement('file-picker')
 export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))) {
   static styles = [
@@ -61,7 +57,7 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
         display: flex;
         gap: 7px;
         height: 100%;
-        padding: 0 8px 0 4px;
+        padding: 0 8px 0 6px;
       }
 
       #pathInput {

@@ -5,13 +5,12 @@ import {
   ACTIVE_WINDOW_CHANGE_EVENT,
   CLOSE_WINDOW_EVENT,
   FILE_PICKED_EVENT,
-  type FilePicked,
+  type FilePicked, type FilePickedHandler,
   type Launch,
   LAUNCH_EVENT
 } from "../lib/events.ts";
 import {Win32Window, WindowRestriction} from "./window.ts";
 import {Win32App} from "./app.ts";
-import type {FilePickedHandler} from "./apps/dialog/file-picker.ts";
 
 @customElement('win32-desktop')
 export class Win32Desktop extends LitElement {

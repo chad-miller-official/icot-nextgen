@@ -1,15 +1,25 @@
 import {customElement, property, query, state} from "lit/decorators.js";
 import {css, html} from "lit";
 import {Win32App} from "../app.ts";
-import {closeWindowEvent, launchEvent, type WindowProperties, windowPropertyChangeEvent} from "../../lib/events.ts";
+import {
+  closeWindowEvent,
+  type FilePickedHandler,
+  launchEvent,
+  type WindowProperties,
+  windowPropertyChangeEvent
+} from "../../lib/events.ts";
 import {styleMap} from "lit/directives/style-map.js";
 import interact from "interactjs";
 import type {Interactable} from "@interactjs/types";
 import type {ResizeEvent} from "@interactjs/actions/resize/plugin";
-import {AppAbout} from "./dialog/about.ts";
-import {getFileExtension, getLinkName, getSystemFolderName, type LinkNode, SystemFolder} from "../../lib/fs.ts";
+import {
+  getFileExtension,
+  getLinkName,
+  getSystemFolderName,
+  type LinkNode,
+  SystemFolder
+} from "../../lib/fs.ts";
 import {type ToolbarMenu, ToolbarUiElement} from "../ui/toolbar.ts";
-import {type FilePickedHandler, FilePicker} from "./dialog/file-picker.ts";
 import {type Dimensions, WindowRestriction} from "../window.ts";
 import {OLD_UI_STYLE} from "../ui/styles.ts";
 
@@ -156,8 +166,9 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
           text: 'Open...', action: (event: Event) => {
             event.stopPropagation()
 
-            this.dispatchEvent(launchEvent(() => {
-              const filePicker = this.spawnDialog(FilePicker)
+            this.dispatchEvent(launchEvent(async () => {
+              const module = await import('./dialog/file-picker.ts')
+              const filePicker = this.spawnDialog(module.FilePicker)
               filePicker.path = getSystemFolderName(SystemFolder.MyMusic)
 
               const soundFilterRegex = '[.](mp3|wav)$'
@@ -172,10 +183,9 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
                   regex: '[.](mp4|webm)$',
                   label: 'Video (*.mp4, *.webm)',
                 },
-              ]
-
-              filePicker.filterRegex = new RegExp(soundFilterRegex)
-              return new Promise(resolve => resolve(filePicker))
+              ];
+              filePicker.filterRegex = new RegExp(soundFilterRegex);
+              return filePicker
             }, {
               size: {
                 width: 500,
@@ -206,12 +216,13 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
           action: (event: Event) => {
             event.stopPropagation()
 
-            this.dispatchEvent(launchEvent(() => {
-              const about = this.spawnDialog(AppAbout)
+            this.dispatchEvent(launchEvent(async () => {
+              const module = await import('./dialog/about.ts')
+              const about = this.spawnDialog(module.AppAbout)
               about.appName = 'Microsoft &reg; Media Player'
               about.appIcon = '/img/icons/media-player.ico'
               about.windowTitle = 'About Media Player'
-              return new Promise(resolve => resolve(about))
+              return about
             }, {
               size: {
                 width: 419,
@@ -405,14 +416,16 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
     switch (this.mimeType?.split('/')[0]) {
       case 'audio':
         playerElement = html`
-          <audio id="player" @timeupdate=${this.handleTimeUpdate} @loadedmetadata=${this.handleLoadedMetadata}
+          <audio id="player" @timeupdate=${this.handleTimeUpdate}
+                 @loadedmetadata=${this.handleLoadedMetadata}
                  @ended=${this.handleEnded}>
             ${source}
           </audio>`
         break
       case 'video':
         playerElement = html`
-          <video id="player" @timeupdate=${this.handleTimeUpdate} @loadedmetadata=${this.handleLoadedMetadata}
+          <video id="player" @timeupdate=${this.handleTimeUpdate}
+                 @loadedmetadata=${this.handleLoadedMetadata}
                  @ended=${this.handleEnded}>
             ${source}
           </video>`
@@ -451,9 +464,11 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
               <div class="button-group old-style">
                 <button type="button" class="old-style" ?disabled="${!this.fileLinkNode}"
                         @click="${this.togglePlay}">
-                  <img src="${`/img/media-player/${this.state === PlayerState.Playing ? 'pause' : 'play'}.png`}"/>
+                  <img
+                      src="${`/img/media-player/${this.state === PlayerState.Playing ? 'pause' : 'play'}.png`}"/>
                 </button>
-                <button type="button" class="old-style" ?disabled="${this.state === PlayerState.Stopped}"
+                <button type="button" class="old-style"
+                        ?disabled="${this.state === PlayerState.Stopped}"
                         @click="${this.stop}">
                   <img src="/img/media-player/stop.png"/>
                 </button>

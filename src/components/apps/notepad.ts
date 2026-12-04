@@ -3,11 +3,14 @@ import {css, html, nothing} from "lit";
 import {Task} from "@lit/task";
 import {Win32App} from "../app.ts";
 import dayjs from "dayjs";
-import {closeWindowEvent, launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
-import {AppAbout} from "./dialog/about.ts";
+import {
+  closeWindowEvent,
+  type FilePickedHandler,
+  launchEvent,
+  windowPropertyChangeEvent
+} from "../../lib/events.ts";
 import {getLinkName, getSystemFolderName, type LinkNode, SystemFolder} from "../../lib/fs.ts";
 import {type ToolbarMenu, ToolbarUiElement} from "../ui/toolbar.ts";
-import {type FilePickedHandler, FilePicker} from "./dialog/file-picker.ts";
 import {WindowRestriction} from "../window.ts";
 import {alertDialog} from "../../lib/os.ts";
 
@@ -60,8 +63,9 @@ export class Notepad extends Win32App implements FilePickedHandler {
           action: (event: Event) => {
             event.stopPropagation()
 
-            this.dispatchEvent(launchEvent(() => {
-              const filePicker = this.spawnDialog(FilePicker)
+            this.dispatchEvent(launchEvent(async () => {
+              const module = await import('./dialog/file-picker.ts')
+              const filePicker = this.spawnDialog(module.FilePicker)
               filePicker.path = getSystemFolderName(SystemFolder.MyDocuments)
 
               const plaintextFilterRegex = '[.]txt$'
@@ -73,7 +77,7 @@ export class Notepad extends Win32App implements FilePickedHandler {
               }]
 
               filePicker.filterRegex = new RegExp(plaintextFilterRegex)
-              return new Promise(resolve => resolve(filePicker))
+              return filePicker
             }, {
               size: {
                 width: 500,
@@ -132,7 +136,9 @@ export class Notepad extends Win32App implements FilePickedHandler {
           },
         },
         {
-          text: 'Paste', shortcut: 'Ctrl+V', action: () => navigator.clipboard.readText().then(text => {
+          text: 'Paste',
+          shortcut: 'Ctrl+V',
+          action: () => navigator.clipboard.readText().then(text => {
             this.textArea.focus()
             document.execCommand('insertText', false, text)
           }),
@@ -173,12 +179,13 @@ export class Notepad extends Win32App implements FilePickedHandler {
           action: (event: Event) => {
             event.stopPropagation()
 
-            this.dispatchEvent(launchEvent(() => {
-              const about = this.spawnDialog(AppAbout)
+            this.dispatchEvent(launchEvent(async () => {
+              const module = await import('./dialog/about.ts')
+              const about = this.spawnDialog(module.AppAbout)
               about.appName = 'Microsoft &reg; Notepad'
               about.appIcon = '/img/icons/notepad.ico'
               about.windowTitle = 'About Notepad'
-              return new Promise(resolve => resolve(about))
+              return about
             }, {
               size: {
                 width: 419,

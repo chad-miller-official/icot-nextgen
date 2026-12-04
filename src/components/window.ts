@@ -430,7 +430,7 @@ export class Win32Window extends LitElement {
   private blink(): Promise<void> {
     let blinkTimer: number
 
-    return new Promise<void>((resolve) => {
+    return new Promise<void>(resolve => {
       let blinkCounter = 0
 
       blinkTimer = setInterval(() => {

@@ -59,6 +59,10 @@ export type FilePicked = {
   fileLinkNode?: LinkNode,
 }
 
+export interface FilePickedHandler {
+  handleFilePicked(linkNode?: LinkNode): void
+}
+
 export function filePickedEvent(props: FilePicked): CustomEvent<FilePicked> {
   return new CustomEvent<FilePicked>(FILE_PICKED_EVENT, {
     detail: props,
