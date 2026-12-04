@@ -32,7 +32,7 @@ export function alertDialog(alerter: Win32App, title: string, message: string) {
   playSound(SystemSound.Error).then(() => {
     alerter.dispatchEvent(
       launchEvent(
-        () => getAlertDialog(alerter, title, message),
+        () => new Promise(resolve => resolve(getAlertDialog(alerter, title, message))),
         getAlertDialogLaunchArgs(message)
       )
     )
@@ -45,7 +45,7 @@ export function warnDialog(alerter: Win32App, title: string, message: string, ar
         const alert = getAlertDialog(alerter, title, message)
         alert.alertGraphic = '/img/warn.ico'
         alert.silenceId = args.silenceId
-        return alert
+        return new Promise(resolve => resolve(alert))
       },
       getAlertDialogLaunchArgs(message)
     )

@@ -169,7 +169,7 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
                   internetExplorer.showStandardButtons = this.showStandardButtons
                   internetExplorer.showStatusBar = this.showStatusBar
 
-                  return internetExplorer
+                  return new Promise(resolve => resolve(internetExplorer))
                 }))
               }
             },
@@ -266,7 +266,7 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
       text: 'Favorites',
       items: () => this.getFavoritesMenuItems(this.favorites),
     },
-    this.toolbarHelpMenu('Internet Explorer', () => this.spawnDialog(InternetExplorerAbout)),
+    this.toolbarHelpMenu('Internet Explorer', () => new Promise(resolve => resolve(this.spawnDialog(InternetExplorerAbout)))),
   ]
 
   private favoritesLoaderTask = new Task(this, {

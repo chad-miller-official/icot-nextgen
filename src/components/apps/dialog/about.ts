@@ -2,7 +2,6 @@ import {customElement, property} from "lit/decorators.js";
 import {Win32App} from "../../app.ts";
 import {css, html} from "lit";
 import {launchEvent} from "../../../lib/events.ts";
-import {Notepad} from "../notepad.ts";
 import {unsafeHTML} from "lit/directives/unsafe-html.js";
 import {LinkNodeType} from "../../../lib/fs.ts";
 import {Win32Dialog} from "./dialog.ts";
@@ -104,8 +103,9 @@ export class AppAbout extends Win32Dialog(Win32App) {
   handleEulaClick(event: Event) {
     event.stopPropagation()
 
-    this.dispatchEvent(launchEvent(() => {
-      const notepad = new Notepad()
+    this.dispatchEvent(launchEvent(async () => {
+      const module = await import('../notepad.ts')
+      const notepad = new module.Notepad()
       notepad.windowTitle = `Notepad - eula`
 
       notepad.fileLinkNode = {

@@ -83,6 +83,9 @@ export abstract class Win32Icon extends LitElement {
   @property({type: String})
   color = '#000000'
 
+  @property({type: String})
+  cwdSpecPath?: string
+
   @property({type: Object})
   fileLinkNode?: LinkNode
 
@@ -101,7 +104,7 @@ export abstract class Win32Icon extends LitElement {
   @state()
   selected = false
 
-  abstract getAppInstance(): Win32App
+  abstract getAppInstance(): Promise<Win32App>
 
   getLaunchOptions(): Omit<Launch, 'init'> {
     return {}

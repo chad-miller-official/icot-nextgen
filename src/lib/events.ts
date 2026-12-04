@@ -6,7 +6,7 @@ import type {Dimensions, Point} from "@interactjs/core/types";
 export const LAUNCH_EVENT = 'launch'
 
 export type Launch = {
-  init: () => Win32App,
+  init: () => Promise<Win32App>,
   size?: Partial<Dimensions>,
   location?: Partial<Point> | 'center',
   disallowFlags?: number,

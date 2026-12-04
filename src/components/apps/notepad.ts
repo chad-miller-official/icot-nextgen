@@ -52,7 +52,7 @@ export class Notepad extends Win32App implements FilePickedHandler {
         {
           text: 'New',
           shortcut: 'Ctrl+N',
-          action: () => this.dispatchEvent(launchEvent(() => new Notepad())),
+          action: () => this.dispatchEvent(launchEvent(() => new Promise(resolve => resolve(new Notepad())))),
         },
         {
           text: 'Open',
@@ -73,7 +73,7 @@ export class Notepad extends Win32App implements FilePickedHandler {
               }]
 
               filePicker.filterRegex = new RegExp(plaintextFilterRegex)
-              return filePicker
+              return new Promise(resolve => resolve(filePicker))
             }, {
               size: {
                 width: 500,
@@ -178,7 +178,7 @@ export class Notepad extends Win32App implements FilePickedHandler {
               about.appName = 'Microsoft &reg; Notepad'
               about.appIcon = '/img/icons/notepad.ico'
               about.windowTitle = 'About Notepad'
-              return about
+              return new Promise(resolve => resolve(about))
             }, {
               size: {
                 width: 419,

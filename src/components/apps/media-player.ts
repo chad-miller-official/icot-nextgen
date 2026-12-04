@@ -175,7 +175,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
               ]
 
               filePicker.filterRegex = new RegExp(soundFilterRegex)
-              return filePicker
+              return new Promise(resolve => resolve(filePicker))
             }, {
               size: {
                 width: 500,
@@ -211,7 +211,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
               about.appName = 'Microsoft &reg; Media Player'
               about.appIcon = '/img/icons/media-player.ico'
               about.windowTitle = 'About Media Player'
-              return about
+              return new Promise(resolve => resolve(about))
             }, {
               size: {
                 width: 419,

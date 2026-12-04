@@ -14,8 +14,6 @@ import {
   loadFolderNode,
   SystemFolder
 } from "../../lib/fs.ts";
-import {GalleryIcon} from "../icons/gallery-icon.ts";
-import {FileExplorerIcon} from "../icons/file-explorer-icon.ts";
 import {launchEvent, windowPropertyChangeEvent} from "../../lib/events.ts";
 import {AppAbout} from "./dialog/about.ts";
 import {type ToolbarMenu, ToolbarSelectionStyle, ToolbarUiElement} from "../ui/toolbar.ts";
@@ -216,7 +214,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             this.dispatchEvent(launchEvent(() => {
               const fileExplorer = new FileExplorer()
               fileExplorer.path = this.selectedIcon!.fileLinkNode!.physicalPath
-              return fileExplorer
+              return new Promise(resolve => resolve(fileExplorer))
             }))
           }
         },
@@ -265,7 +263,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       const about = this.spawnDialog(AppAbout)
       about.appName = 'Microsoft &reg; Windows'
       about.windowTitle = 'About Windows'
-      return about
+      return new Promise(resolve => resolve(about))
     })
   ]
 
@@ -372,14 +370,14 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
           <tbody>
           ${this.folderNode ? getFolderLinkNodes(this.folderNode).map(linkNode => html`
             <tr>
-              <td>${this.buildIcon(linkNode)}</td>
+              <td>${until(this.buildIcon(linkNode))}</td>
               <td class="divider"></td>
               <td></td>
             </tr>
           `) : nothing}
           ${this.folderNode ? getFileLinkNodes(this.folderNode).map(linkNode => html`
             <tr>
-              <td>${this.buildIcon(linkNode)}</td>
+              <td>${until(this.buildIcon(linkNode))}</td>
               <td class="divider"></td>
               <td>${getFormattedTimestamp(linkNode)}</td>
             </tr>
@@ -421,15 +419,14 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
     }
   }
 
-  private buildIcon(path: LinkNode): Win32Icon {
-    const icon = linkNodeToIcon(path)
+  private async buildIcon(path: LinkNode): Promise<Win32Icon> {
+    const icon = await linkNodeToIcon(path)
 
-    if (icon instanceof GalleryIcon) {
-      (icon as GalleryIcon).fsSpecPath = this.path
-    } else if (icon instanceof FileExplorerIcon) {
+    if (path.type === LinkNodeType.Folder) {
       icon.ondblclick = () => this.navigate(icon.fileLinkNode!.physicalPath)
     }
 
+    icon.cwdSpecPath = this.path
     icon.viewMode = IconViewMode.List
 
     icon.onclick = () => {
