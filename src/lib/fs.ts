@@ -96,17 +96,31 @@ export async function initDb() {
     }
   })
 
-  const response = await fetch("/data/_folders.json")
-  const folders = await response.json()
-  const root = Object.keys(folders)[0]
-  const records = loadFoldersHelper('', root, folders[root])
+  try {
+    const response = await fetch("/data/_folders.json")
+    const folders = await response.json()
+    const root = Object.keys(folders)[0]
+    const records = loadFoldersHelper('', root, folders[root])
 
-  const tx = idb.transaction(FILE_SYSTEM_STORE, 'readwrite')
+    const tx = idb.transaction(FILE_SYSTEM_STORE, 'readwrite')
 
-  await Promise.all([
-    ...records.map(record => tx.store.put(record)),
-    tx.done
-  ])
+    await Promise.all([
+      ...records.map(record => tx.store.put(record)),
+      tx.done
+    ])
+  } catch (error: any) {
+    const blueScreenTemplate = document.querySelector('template#blueScreen') as HTMLTemplateElement
+    const blueScreen = document.importNode(blueScreenTemplate.content, true)
+
+    blueScreen.querySelector('.error-message')!.textContent = error instanceof Error ? error.message : String(error)
+    blueScreen.querySelector('.error-name')!.textContent = 'UFOLDERS_MISSING_OR_MALFORMED'
+    blueScreen.querySelector('.follow-steps')!.textContent = 'Check to make sure your computer is connected to the internet.'
+
+    blueScreen.querySelectorAll('.error-code').forEach(errorCode =>
+      errorCode.textContent = `0x${Math.round(100 * Math.random()).toString(16).padStart(8, '0').toUpperCase()}`)
+
+    document.body.append(blueScreen)
+  }
 }
 
 export async function loadFolderNode(path: string, omitFileLinks: boolean = false): Promise<FolderNode> {

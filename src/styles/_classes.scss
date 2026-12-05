@@ -1,3 +1,31 @@
+$bluescreen-font-size: 1.3rem;
+
+.blue-screen {
+  background-color: #0000ff;
+  height: 100dvh;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100dvw;
+  z-index: 10000;
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: $bluescreen-font-size;
+    margin-top: $bluescreen-font-size;
+    max-width: 50dvw;
+
+    code, span {
+      background-color: inherit;
+      color: #ffffff;
+      font-family: 'Perfect DOS VGA \437 Win';
+      font-size: $bluescreen-font-size;
+      padding: 0;
+    }
+  }
+}
+
 .hidden {
   display: none;
 }
