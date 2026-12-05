@@ -40,7 +40,7 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
         cursor: pointer;
         display: flex;
         gap: 3px;
-        padding: 2px 2px 2px 16px;
+        padding: 2px;
 
         &:hover {
           color: #316AC5;
@@ -90,34 +90,43 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
       }
 
       .loading-text {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        width: 33%;
       }
 
       .status-bar-field {
         align-items: center;
         display: flex;
         gap: 1ch;
-        overflow: hidden;
 
         &.blank {
           max-width: 18px;
         }
 
         &.internet {
-          max-width: 150px;
+          max-width: 20ch;
+          width: 20ch;
         }
 
         &.loading-bar {
           max-width: fit-content;
+        }
+
+        & > span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
       }
 
       .website-wrapper {
         display: flex;
         flex-grow: 1;
-      }`
+      }
+
+      details .favorite-icon {
+        padding: 2px 2px 2px 16px;
+      }
+    `
   ]
 
   @query('#website')
@@ -271,16 +280,17 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
 
   private favoritesLoaderTask = new Task(this, {
     task: async ([src], {signal}) => {
-      const favoritesResponse = await fetch(src, {signal})
+      try {
+        const favoritesResponse = await fetch(src, {signal})
 
-      if (!favoritesResponse.ok) {
-        alertDialog(this, 'Error', 'Failed to load Favorites.')
-      }
+        const favoritesJson = await favoritesResponse.json() as {
+          favorites: (FavoriteFolder | Favorite)[]
+        }
 
-      const favoritesJson = await favoritesResponse.json() as {
-        favorites: (FavoriteFolder | Favorite)[]
+        this.favorites = favoritesJson['favorites']
+      } catch (error: any) {
+        alertDialog(this, 'Error', 'Failed to load Favorites' + (error instanceof Error ? `: ${error.message}` : '.'))
       }
-      this.favorites = favoritesJson['favorites']
     },
     args: () => ['/data/_ie.favorites.json'],
   })
@@ -387,11 +397,11 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
 
   protected getStatusBarFields() {
     return html`
-      <p class="status-bar-field">
+      <p class="status-bar-field loading-text">
         <img src="/img/internet-explorer/default.ico"/>
-        <span class="loading-text">
-              ${this.isLoading ? `Opening page ${this.getTruePath(true)}...` : 'Done.'}
-            </span>
+        <span>
+          ${this.isLoading ? `Opening page ${this.getTruePath(true)}...` : 'Done.'}
+        </span>
       </p>
       ${this.isLoading ? html`
         <p class="status-bar-field loading-bar">
@@ -467,6 +477,7 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
       } else {
         return {
           text: f.title,
+          icon: '/img/explorer/folder-closed.png',
           items: this.getFavoritesMenuItems(f.favorites)
         }
       }
@@ -579,7 +590,7 @@ export class InternetExplorer extends Explorer<string | LinkNode> {
         <div class="status-bar">
           <p class="status-bar-field">
             <img src="/img/internet-explorer/default.ico"/>
-            <span class="loading-text">
+            <span>
               ${text}
             </span>
           </p>

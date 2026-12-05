@@ -335,11 +335,13 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
                     <span>Go</span>
                   </button>
                   <div class="divider"></div>
-                  <button type="button" id="backButton" class="tool-button" ?disabled="${!this.pathStack.canGoBack()}"
+                  <button type="button" id="backButton" class="tool-button"
+                          ?disabled="${!this.pathStack.canGoBack()}"
                           @click="${this.goBack}">
                     <img src="/img/explorer/back.png"/>
                   </button>
-                  <button type="button" id="upButton" class="tool-button" ?disabled="${!this.canGoUp()}"
+                  <button type="button" id="upButton" class="tool-button"
+                          ?disabled="${!this.canGoUp()}"
                           @click="${this.goUp}">
                     <img src="/img/file-explorer/up.png"/>
                   </button>
@@ -379,7 +381,8 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
                              ? getLinkName(this.selectedFileLinkNode)
                              : ''}"
                          readonly/>
-                  <button type="button" @click="${this.handlePick}" ?disabled="${!this.selectedFileLinkNode}">
+                  <button type="button" @click="${this.handlePick}"
+                          ?disabled="${!this.selectedFileLinkNode}">
                     Open
                   </button>
                   <span>Files of type:</span>

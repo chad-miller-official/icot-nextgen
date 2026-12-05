@@ -271,7 +271,8 @@ export class ImageGallery extends Win32App {
         return this.isSlideshow ? html`
           <div class="app" @click="${this.handleClick}">
             <div class="content">
-              <div id="image" class="slideshow" style="${styleMap(wrapperStyle)}" @click="${this.goToNext}"></div>
+              <div id="image" class="slideshow" style="${styleMap(wrapperStyle)}"
+                   @click="${this.goToNext}"></div>
               <div class="slideshow-controls buttons">
                 <button class="active tool-button" id="play" @click="${this.handlePlayClick}">
                   <img src="/img/image-viewer/play.png"/>

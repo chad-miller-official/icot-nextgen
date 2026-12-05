@@ -160,7 +160,7 @@ export async function loadFolderNode(path: string, omitFileLinks: boolean = fals
     }
 
     const filesResponseJson = await filesResponse.json()
-    const protoNodes = filesResponseJson.paths as Pick<FsRecord, 'path' | 'metadata'>[]
+    const protoNodes = filesResponseJson.paths as { path: string, $: FsMetadata }[]
 
     fileLinks = protoNodes
       .sort((a, b) => a.path.localeCompare(b.path))
@@ -169,7 +169,7 @@ export async function loadFolderNode(path: string, omitFileLinks: boolean = fals
           type: LinkNodeType.File,
           physicalPath: n.path,
           logicalPath: `${path}\\${n.path.split('/').pop()}`,
-          metadata: n.metadata,
+          metadata: n.$,
         }
       })
   }

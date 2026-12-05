@@ -15,11 +15,8 @@ export class Win32Alert extends Win32Dialog(Win32App) {
         flex-direction: column;
         font-family: "Pixelated MS Sans Serif", Arial;
         gap: 16px;
+        margin: auto;
         overflow-wrap: anywhere;
-      }
-
-      .close-button {
-        margin-left: auto;
       }
 
       .content {

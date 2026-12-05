@@ -5,7 +5,8 @@ import {
   ACTIVE_WINDOW_CHANGE_EVENT,
   CLOSE_WINDOW_EVENT,
   FILE_PICKED_EVENT,
-  type FilePicked, type FilePickedHandler,
+  type FilePicked,
+  type FilePickedHandler,
   type Launch,
   LAUNCH_EVENT
 } from "../lib/events.ts";

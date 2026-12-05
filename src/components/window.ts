@@ -616,7 +616,8 @@ export class Win32Window extends LitElement {
 
     return html`
       <div class="window-wrapper ${this.state === WindowState.Fullscreen ? 'fullscreen' : ''}">
-        <div class="${classMap(windowClass)}" style="${styleMap(windowStyle)}" @click="${this.handleClick}">
+        <div class="${classMap(windowClass)}" style="${styleMap(windowStyle)}"
+             @click="${this.handleClick}">
           ${this.state === WindowState.Fullscreen ? nothing : html`
             <div class="${classMap(titleBarClass)}" @dblclick="${this.handleDblClick}">
               <div class="title-bar-text">

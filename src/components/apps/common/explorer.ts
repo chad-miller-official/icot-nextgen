@@ -262,7 +262,8 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
   render() {
     return html`
       <div class="app" @click="${this.handleClick}">
-        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}" logo="/img/logo.png"></win32-toolbar>
+        <win32-toolbar id="toolbar" .toolbarSpec="${this.toolbarSpec}"
+                       logo="/img/logo.png"></win32-toolbar>
         <div class="content">
           <div class="navigation ${this.showStandardButtons ? '' : 'hidden'}">
             <button type="button" class="tool-button" ?disabled="${!this.pathStack.canGoBack()}"

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./src/styles/index.scss"/>
   <script type="module" src="./src/components/desktop.ts"></script>
   <script type="module" src="./src/components/icons/file-explorer-icon.ts"></script>
+  <script type="module" src="./src/components/icons/internet-explorer-icon.ts"></script>
   <script type="module" src="./src/components/icons/plaintext-icon.ts"></script>
   <script type="module" src="./src/main.ts"></script>
 </head>
@@ -35,6 +36,10 @@
                       fileLinkNode='{"type": "folder", "physicalPath": "C:\\Users\\Chad\\My Videos"}'>
     My Videos
   </file-explorer-icon>
+  <internet-explorer-icon class="win32-icon" slot="icons" color="#ffffff" shadow="true"
+                          icon='{"large": "/img/icons/iexplore.ico"}'>
+    Internet Explorer
+  </internet-explorer-icon>
   <plaintext-icon class="win32-icon" slot="icons"
                   fileLinkNode='{"type": "file", "physicalPath": "/fs/plaintext/Credits.txt"}'
                   color="#ffffff" shadow="true">

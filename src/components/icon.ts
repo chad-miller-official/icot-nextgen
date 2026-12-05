@@ -146,7 +146,8 @@ export abstract class Win32Icon extends LitElement {
     }
 
     return html`
-      <div class="icon view-${this.viewMode} ${this.selected ? 'selected' : ''}" @click="${this.select}"
+      <div class="icon view-${this.viewMode} ${this.selected ? 'selected' : ''}"
+           @click="${this.select}"
            @dblclick="${this.launch}">
         <div class="icon-wrapper">
           <img src="${iconGraphic}" width="${iconSize}" height="${iconSize}"/>

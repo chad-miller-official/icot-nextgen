@@ -3,6 +3,7 @@ import {customElement, property, query, queryAll} from "lit/decorators.js";
 
 import xpStyle from 'xp.css/dist/XP.css?inline'
 import {classMap} from "lit/directives/class-map.js";
+import {styleMap} from "lit/directives/style-map.js";
 
 export enum ToolbarUiElement {
   DIVIDER,
@@ -26,6 +27,7 @@ export type ToolbarMenuItem = {
 export type ToolbarMenu = {
   text: string,
   items: ToolbarItem[] | (() => ToolbarItem[]),
+  icon?: string,
   selectedStyle?: ToolbarSelectionStyle,
 }
 
@@ -123,7 +125,9 @@ export class Win32Toolbar extends LitElement {
           padding-right: 1ch;
 
           &::after {
+            align-items: center;
             content: "\\25B6";
+            display: flex;
             font-size: 6pt;
             margin-left: 4px;
           }
@@ -145,6 +149,10 @@ export class Win32Toolbar extends LitElement {
           &[data-command]::after {
             content: attr(data-command);
           }
+
+          &[data-icon]::before {
+            content: var(--icon);
+          }
         }
       }
 
@@ -162,8 +170,14 @@ export class Win32Toolbar extends LitElement {
       }
 
       .with-icon {
-        align-items: center;
         padding: 2px;
+
+        & > span {
+          align-items: center;
+          gap: 1ch;
+          justify-content: start;
+          margin: 0 2px;
+        }
       }`
   ]
 
@@ -192,10 +206,18 @@ export class Win32Toolbar extends LitElement {
       items = items()
     }
 
+    const menuIconStyle: any = {}
+
+    if (menu.icon) {
+      menuIconStyle['--icon'] = `url(${menu.icon})`
+    }
+
     return html`
-      <li class="toolbar-menu ${additionalClasses}" @click="${this.handleItemClick}"
+      <li class="toolbar-menu ${menu.icon ? 'with-icon' : ''} ${additionalClasses}"
+          @click="${this.handleItemClick}"
           @mouseenter="${this.handleMouseEnter}">
-        <span>${menu.text}</span>
+        <span style="${styleMap(menuIconStyle)}"
+              data-icon="${menu.icon || nothing}">${menu.text}</span>
         <ul class="toolbar-menu-items">
           ${items.map(item => {
             if (item === ToolbarUiElement.DIVIDER) {
@@ -239,10 +261,17 @@ export class Win32Toolbar extends LitElement {
                 'with-icon': Boolean(item.icon)
               }
 
+              const itemIconStyle: any = {}
+
+              if (item.icon) {
+                itemIconStyle['--icon'] = `url(${item.icon})`
+              }
+
               return html`
                 <li class="${classMap(toolbarMenuItemClasses)}" @click="${onClick}">
-                  ${item.icon ? html`<img src="${item.icon}"/>` : nothing}
-                  <span data-command="${item.shortcut || nothing}" class="${bold ? 'bold' : ''}">
+                  <span data-command="${item.shortcut || nothing}"
+                        data-icon="${item.icon || nothing}"
+                        style="${styleMap(itemIconStyle)}" class="${bold ? 'bold' : ''}">
                     ${item.text}
                   </span>
                 </li>`

@@ -1,6 +1,44 @@
 {
   "favorites": [
     {
+      "title": "Websites I Like",
+      "favorites": [
+        {
+          "url": "https://toshihak.lolipop.jp/index.html",
+          "title": "Someone in Japan's website that's been online since 1997"
+        },
+        {
+          "url": "https://twcclassics.com/",
+          "title": "An impressive Weather Channel music and video archive"
+        },
+        {
+          "url": "https://geocities.restorativland.org/",
+          "title": "The Geocities Gallery"
+        },
+        {
+          "url": "https://nokiadesignarchive.aalto.fi/",
+          "title": "Nokia Design Archive"
+        },
+        {
+          "url": "https://pdimagearchive.org/infinite-view/",
+          "title": "A repository of public domain images"
+        }
+      ]
+    },
+    {
+      "title": "Music I like",
+      "favorites": [
+        {
+          "url": "https://dupagecountyhardcore.bandcamp.com/",
+          "title": "DuPage County Hardcore"
+        },
+        {
+          "url": "https://aadamjacobscollection.org/",
+          "title": "the Aadam Jacobs Collection"
+        }
+      ]
+    },
+    {
       "title": "My Friends' Websites",
       "favorites": [
         {
@@ -14,17 +52,16 @@
         {
           "url": "https://matthewritch.com/",
           "title": "Matthew Ritch"
+        },
+        {
+          "url": "https://sofixian.com/",
+          "title": "Sofi Xian"
         }
       ]
     },
     {
-      "title": "Websites I Like",
-      "favorites": [
-        {
-          "url": "https://toshihak.lolipop.jp/index.html",
-          "title": "Someone in Japan's website that's been online since 1997"
-        }
-      ]
+      "url": "https://cari.institute/",
+      "title": "the Consumer Aesthetics Research Institute"
     }
   ]
 }
