@@ -80,6 +80,7 @@ export class Win32Window extends LitElement {
       }
 
       .title-bar {
+        touch-action: none;
         user-select: none;
 
         &:not(.active) {
@@ -168,6 +169,8 @@ export class Win32Window extends LitElement {
       .window-wrapper {
         height: 100%;
         width: 100%;
+        user-select: none;
+        touch-action: none;
 
         &:not(.fullscreen) {
           padding: 6px 6px 9px 6px;

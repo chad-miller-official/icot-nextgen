@@ -20,8 +20,12 @@ export function FileViewer<T extends Win32AppConstructor>(Base: T) {
     protected async onLoadIcons(path: string): Promise<FolderNode> {
       try {
         this.folderNode = await loadFolderNode(path)
-      } catch (ex: unknown) {
-        alertDialog(this, 'Address Bar', `Windows cannot find '${path}'. Check the spelling and try again.`)
+      } catch (ex: any) {
+        const errorMessage = ex instanceof Error
+          ? `Windows cannot load '${path}': ${ex.message}`
+          : `Windows cannot find '${path}'. Check the spelling and try again.`
+
+        alertDialog(this, 'Address Bar', errorMessage)
       }
 
       return this.folderNode!
