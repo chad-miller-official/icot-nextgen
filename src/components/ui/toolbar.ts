@@ -91,6 +91,65 @@ export class Win32Toolbar extends LitElement {
     }
   }
 
+  private buildMenuHelper(menu: ToolbarMenu, item: ToolbarItem) {
+    if (item === ToolbarUiElement.DIVIDER) {
+      return html`
+        <hr/>`
+    } else if ('items' in item) {
+      return this.buildMenu(item, 'menu-item')
+    } else {
+      let selected = item.selected
+
+      if (typeof selected === 'function') {
+        selected = selected()
+      }
+
+      let disabled = item.disabled
+
+      if (typeof disabled === 'function') {
+        disabled = disabled()
+      }
+
+      let bold = item.bold
+
+      if (typeof bold === 'function') {
+        bold = bold()
+      }
+
+      let onClick = null
+
+      if (disabled) {
+        onClick = () => {
+        }
+      } else if (item.action) {
+        onClick = (event: Event) => this.handleToolbarMenuItemClick(event, item.action!)
+      }
+
+      const toolbarMenuItemClasses = {
+        'menu-item': true,
+        disabled: Boolean(disabled),
+        selected: Boolean(selected),
+        [(menu.selectedStyle || item.selectedStyle || ToolbarSelectionStyle.CHECK).toString()]: true,
+        'with-icon': Boolean(item.icon)
+      }
+
+      const itemIconStyle: any = {}
+
+      if (item.icon) {
+        itemIconStyle['--icon'] = `url(${item.icon})`
+      }
+
+      return html`
+        <li class="${classMap(toolbarMenuItemClasses)}" @click="${onClick}">
+          <span data-command="${item.shortcut || nothing}"
+                data-icon="${item.icon || nothing}"
+                style="${styleMap(itemIconStyle)}" class="${bold ? 'bold' : ''}">
+            ${item.text}
+          </span>
+        </li>`
+    }
+  }
+
   private buildMenu(menu: ToolbarMenu, additionalClasses?: string): TemplateResult {
     let items = menu.items
 
@@ -111,64 +170,7 @@ export class Win32Toolbar extends LitElement {
         <span style="${styleMap(menuIconStyle)}"
               data-icon="${menu.icon || nothing}">${menu.text}</span>
         <ul class="menu-items">
-          ${items.map(item => {
-            if (item === ToolbarUiElement.DIVIDER) {
-              return html`
-                <hr/>`
-            } else if ('items' in item) {
-              return this.buildMenu(item, 'menu-item')
-            } else {
-              let selected = item.selected
-
-              if (typeof selected === 'function') {
-                selected = selected()
-              }
-
-              let disabled = item.disabled
-
-              if (typeof disabled === 'function') {
-                disabled = disabled()
-              }
-
-              let bold = item.bold
-
-              if (typeof bold === 'function') {
-                bold = bold()
-              }
-
-              let onClick = null
-
-              if (disabled) {
-                onClick = () => {
-                }
-              } else if (item.action) {
-                onClick = (event: Event) => this.handleToolbarMenuItemClick(event, item.action!)
-              }
-
-              const toolbarMenuItemClasses = {
-                'menu-item': true,
-                disabled: Boolean(disabled),
-                selected: Boolean(selected),
-                [(menu.selectedStyle || item.selectedStyle || ToolbarSelectionStyle.CHECK).toString()]: true,
-                'with-icon': Boolean(item.icon)
-              }
-
-              const itemIconStyle: any = {}
-
-              if (item.icon) {
-                itemIconStyle['--icon'] = `url(${item.icon})`
-              }
-
-              return html`
-                <li class="${classMap(toolbarMenuItemClasses)}" @click="${onClick}">
-                  <span data-command="${item.shortcut || nothing}"
-                        data-icon="${item.icon || nothing}"
-                        style="${styleMap(itemIconStyle)}" class="${bold ? 'bold' : ''}">
-                    ${item.text}
-                  </span>
-                </li>`
-            }
-          })}
+          ${items.map(item => this.buildMenuHelper(menu, item))}
         </ul>
       </li>`
   }

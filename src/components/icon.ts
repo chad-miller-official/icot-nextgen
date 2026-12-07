@@ -22,7 +22,6 @@ export abstract class Win32Icon extends LitElement {
     .filter {
       display: none;
       filter: brightness(0) saturate(100%) invert(34%) sepia(21%) saturate(3619%) hue-rotate(191deg) brightness(100%) contrast(85%) opacity(40%);
-      position: absolute;
     }
 
     .icon {
@@ -56,9 +55,13 @@ export abstract class Win32Icon extends LitElement {
     }
 
     .icon-wrapper {
-      display: flex;
+      display: grid;
       margin: 0 auto;
       width: fit-content;
+
+      * {
+        grid-area: 1 / 1;
+      }
     }
 
     .selected {
@@ -89,6 +92,10 @@ export abstract class Win32Icon extends LitElement {
       flex-direction: column;
       gap: 6px;
 
+      &.selected {
+        height: calc(58px + 1rem);
+      }
+
       .icon-name {
         max-width: 80px;
       }
@@ -97,6 +104,14 @@ export abstract class Win32Icon extends LitElement {
     .view-thumbnails {
       flex-direction: column;
       max-width: 100%;
+
+      &.selected {
+        height: calc(102px + 1rem);
+
+        .icon-wrapper {
+          border: 1px solid #316ac5;
+        }
+      }
 
       .icon-wrapper {
         border: 1px solid #EBEBEE;
@@ -109,10 +124,6 @@ export abstract class Win32Icon extends LitElement {
           max-height: 100%;
           max-width: 100%;
         }
-      }
-
-      &.selected .icon-wrapper {
-        border: 1px solid #316ac5;
       }
     }`
 
