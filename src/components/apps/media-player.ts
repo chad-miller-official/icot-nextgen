@@ -417,17 +417,17 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
     switch (this.mimeType?.split('/')[0]) {
       case 'audio':
         playerElement = html`
-          <audio id="player" @timeupdate=${this.handleTimeUpdate}
-                 @loadedmetadata=${this.handleLoadedMetadata}
-                 @ended=${this.handleEnded}>
+          <audio id="player" autoplay @timeupdate="${this.handleTimeUpdate}"
+                 @loadedmetadata="${this.handleLoadedMetadata}"
+                 @ended="${this.handleEnded}" @play="${() => this.state = PlayerState.Playing}">
             ${source}
           </audio>`
         break
       case 'video':
         playerElement = html`
-          <video id="player" @timeupdate=${this.handleTimeUpdate}
-                 @loadedmetadata=${this.handleLoadedMetadata}
-                 @ended=${this.handleEnded}>
+          <video id="player" autoplay @timeupdate="${this.handleTimeUpdate}"
+                 @loadedmetadata="${this.handleLoadedMetadata}"
+                 @ended="${this.handleEnded}" @play="${() => this.state = PlayerState.Playing}">
             ${source}
           </video>`
         break
