@@ -25,6 +25,7 @@ import {styleMap} from "lit/directives/style-map.js";
 import type {Interactable} from "@interactjs/types";
 import interact from "interactjs";
 import type {DragEvent} from "@interactjs/actions/drag/plugin";
+import {DRAG_STYLE} from "../ui/styles.ts";
 
 const DEFAULT_TREE_ICON = '/img/explorer/folder-closed.png'
 const TH_PADDING = 15
@@ -38,6 +39,7 @@ enum SortColumn {
 export class FileExplorer extends FileViewer(Explorer<string>) {
   static styles = [
     ...Explorer.styles,
+    DRAG_STYLE,
     css`
       .file-details {
         flex-grow: 1;
@@ -539,7 +541,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
                 @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
               <div>File Name</div>
             </th>
-            <th class="divider">
+            <th class="divider draggable">
               <div></div>
             </th>
             <th data-column="${SortColumn.Modified}"

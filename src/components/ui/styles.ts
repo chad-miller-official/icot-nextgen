@@ -1,5 +1,11 @@
 import {css} from "lit";
 
+export const DRAG_STYLE = css`
+  .draggable {
+    touch-action: none;
+    user-select: none;
+  }`
+
 export const EXTENDED_UI_STYLE = css`
   button.tool-button {
     align-items: center;

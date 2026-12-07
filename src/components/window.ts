@@ -16,6 +16,7 @@ import type {Win32App} from "./app.ts";
 import type {Win32Desktop} from "./desktop.ts";
 import {playSound, SystemSound} from "../lib/os.ts";
 import {classMap} from "lit/directives/class-map.js";
+import {DRAG_STYLE} from "./ui/styles.ts";
 
 const MINIMIZED_HEIGHT = 28
 
@@ -68,6 +69,7 @@ export class Win32Window extends LitElement {
 
   static styles = [
     unsafeCSS(xpStyle),
+    DRAG_STYLE,
     css`
       .resizing {
         user-select: none;
@@ -80,9 +82,6 @@ export class Win32Window extends LitElement {
       }
 
       .title-bar {
-        touch-action: none;
-        user-select: none;
-
         &:not(.active) {
           filter: contrast(0.4) brightness(1.2);
         }
@@ -169,8 +168,6 @@ export class Win32Window extends LitElement {
       .window-wrapper {
         height: 100%;
         width: 100%;
-        user-select: none;
-        touch-action: none;
 
         &:not(.fullscreen) {
           padding: 6px 6px 9px 6px;
@@ -598,6 +595,7 @@ export class Win32Window extends LitElement {
 
     const titleBarClass = {
       'title-bar': true,
+      draggable: true,
       active: this.active,
       maximized: this.state === WindowState.Maximized,
     }
@@ -615,7 +613,8 @@ export class Win32Window extends LitElement {
     }
 
     return html`
-      <div class="window-wrapper ${this.state === WindowState.Fullscreen ? 'fullscreen' : ''}">
+      <div
+          class="window-wrapper draggable ${this.state === WindowState.Fullscreen ? 'fullscreen' : ''}">
         <div class="${classMap(windowClass)}" style="${styleMap(windowStyle)}"
              @click="${this.handleClick}">
           ${this.state === WindowState.Fullscreen ? nothing : html`

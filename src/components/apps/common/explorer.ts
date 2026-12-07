@@ -4,7 +4,7 @@ import {type ToolbarMenu, type ToolbarMenuItem, ToolbarUiElement} from "../../ui
 import {styleMap} from "lit/directives/style-map.js";
 import {property, query, state} from "lit/decorators.js";
 import {PathStack} from "../../../lib/path-stack.ts";
-import {EXTENDED_UI_STYLE} from "../../ui/styles.ts";
+import {DRAG_STYLE, EXTENDED_UI_STYLE} from "../../ui/styles.ts";
 import {closeWindowEvent, type Launch, launchEvent} from "../../../lib/events.ts";
 import {WindowRestriction} from "../../window.ts";
 import {playSound, SystemSound} from "../../../lib/os.ts";
@@ -16,6 +16,7 @@ import {BasicNavigable} from "./basic-navigable.ts";
 export abstract class Explorer<T> extends BasicNavigable(Win32App) {
   static styles = [
     ...Win32App.styles,
+    DRAG_STYLE,
     EXTENDED_UI_STYLE,
     css`
       @layer sidebar, hidden;
@@ -300,7 +301,7 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
               </div>
               ${this.getSidebarContent()}
             </div>
-            <div class="explorer-divider ${this.showSidebar ? '' : 'hidden'}"></div>
+            <div class="explorer-divider draggable ${this.showSidebar ? '' : 'hidden'}"></div>
             ${this.getMainContent()}
           </div>
         </div>

@@ -21,7 +21,7 @@ import {
 } from "../../lib/fs.ts";
 import {type ToolbarMenu, ToolbarUiElement} from "../ui/toolbar.ts";
 import {type Dimensions, WindowRestriction} from "../window.ts";
-import {OLD_UI_STYLE} from "../ui/styles.ts";
+import {DRAG_STYLE, OLD_UI_STYLE} from "../ui/styles.ts";
 
 const SLIDER_INITIAL_POSITION = '-5px'
 
@@ -36,6 +36,7 @@ enum PlayerState {
 export class MediaPlayer extends Win32App implements FilePickedHandler {
   static styles = [
     ...Win32App.styles,
+    DRAG_STYLE,
     OLD_UI_STYLE,
     css`
       #progressBar {
@@ -242,7 +243,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
   }
 
   firstUpdated() {
-    this.interact = interact(this.slider, {context: this.renderRoot})
+    this.interact = interact('#slider', {context: this.renderRoot})
       .styleCursor(false)
       .draggable({
         listeners: {
@@ -442,7 +443,8 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
           ${playerElement}
           <div class="timeline">
             <div id="progressBar" class="embossed deep" @click="${this.skip}">
-              <div id="slider" style="${styleMap({left: `calc(${this.sliderPosition})`})}"></div>
+              <div id="slider" class="draggable"
+                   style="${styleMap({left: `calc(${this.sliderPosition})`})}"></div>
             </div>
             <div class="button-group old-style">
               <button type="button" ?disabled="${!this.fileLinkNode}" class="old-style small"
