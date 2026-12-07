@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         notepad.fileLinkNode = {
           type: LinkNodeType.File,
-          physicalPath: '/fs/plaintext/Welcome to my zone.txt',
+          physicalPath: '/fs/my-documents/Welcome to my zone.txt',
           logicalPath: 'C:\\Users\\Chad\\My Documents\\Welcome to my zone.txt',
         }
 
