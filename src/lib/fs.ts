@@ -160,6 +160,7 @@ export async function loadFolderNode(path: string, omitFileLinks: boolean = fals
     }
 
     const filesResponseJson = await filesResponse.json()
+    const pathRoot: string = filesResponseJson.pathRoot || ''
     const protoNodes = filesResponseJson.paths as { path: string, $: FsMetadata }[]
 
     fileLinks = protoNodes
@@ -167,7 +168,7 @@ export async function loadFolderNode(path: string, omitFileLinks: boolean = fals
       .map(n => {
         return {
           type: LinkNodeType.File,
-          physicalPath: n.path,
+          physicalPath: `${pathRoot}${n.path}`,
           logicalPath: `${path}\\${n.path.split('/').pop()}`,
           metadata: n.$,
         }
@@ -205,8 +206,9 @@ export function getFileExtension(linkNode: LinkNode): string {
   return linkNode.physicalPath.split('.').pop() || ''
 }
 
-export function getFormattedTimestamp(linkNode: LinkNode): string {
-  return dayjs(linkNode.metadata?.timestamp).format('dddd, MMMM D, YYYY [at] h:mm A')
+export function getFormattedTimestamp(linkNode: LinkNode, folderNode?: FolderNode): string {
+  return dayjs(folderNode?.metadata?.timestamp || linkNode.metadata?.timestamp)
+    .format('dddd, MMMM D, YYYY [at] h:mm A')
 }
 
 export function getParentFolderName(folderNode: FolderNode): string {
