@@ -207,7 +207,7 @@ export class FilePicker extends Win32Dialog(FileViewer(BasicNavigable(Win32App))
   private async buildIcon(path: LinkNode): Promise<Win32Icon> {
     const icon = await linkNodeToIcon(path)
 
-    icon.viewMode = IconViewMode.List
+    icon.viewMode = IconViewMode.Details
     icon.selected = path.physicalPath === this.selectedFileLinkNode?.physicalPath
 
     icon.ondblclick = path.type === LinkNodeType.File

@@ -110,7 +110,7 @@ export class AppAbout extends Win32Dialog(Win32App) {
 
       notepad.fileLinkNode = {
         type: LinkNodeType.File,
-        physicalPath: '/fs/plaintext/eula.txt',
+        physicalPath: '/plaintext/eula.txt',
         logicalPath: 'C:\\Windows\\eula.txt',
       }
 
@@ -124,7 +124,8 @@ export class AppAbout extends Win32Dialog(Win32App) {
         <div class="content">
           <img src="/img/about/banner.png" width="413" alt="Banner"/>
           <div class="about-wrapper">
-            ${this.appIcon ? html`<img src="${this.appIcon}" class="app-icon" alt="${this.appName}" width="48"
+            ${this.appIcon ? html`<img src="${this.appIcon}" class="app-icon" alt="${this.appName}"
+                                       width="48"
                                        height="48"/>` : html`
               <div class="app-icon"></div>`}
             <div class="about-text">

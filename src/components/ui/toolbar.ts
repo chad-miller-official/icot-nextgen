@@ -4,6 +4,7 @@ import {customElement, property, query, queryAll} from "lit/decorators.js";
 import xpStyle from 'xp.css/dist/XP.css?inline'
 import {classMap} from "lit/directives/class-map.js";
 import {styleMap} from "lit/directives/style-map.js";
+import {EXTENDED_UI_STYLE} from "./styles.ts";
 
 export enum ToolbarUiElement {
   DIVIDER,
@@ -22,6 +23,7 @@ export type ToolbarMenuItem = {
   action?: (event: Event) => void,
   bold?: boolean | (() => boolean),
   icon?: string,
+  selectedStyle?: ToolbarSelectionStyle,
 }
 
 export type ToolbarMenu = {
@@ -37,22 +39,14 @@ type ToolbarItem = ToolbarMenuItem | ToolbarUiElement | ToolbarMenu
 export class Win32Toolbar extends LitElement {
   static styles = [
     unsafeCSS(xpStyle),
+    EXTENDED_UI_STYLE,
     css`
-      hr {
-        color: #808080;
-        margin: 0 4px;
-      }
-
       menu {
         display: flex;
         font-family: "Pixelated MS Sans Serif", ui-sans-serif;
         margin: 0;
         padding: 1px 2px;
         user-select: none;
-      }
-
-      .bold {
-        font-weight: bold;
       }
 
       .logo-container {
@@ -65,6 +59,10 @@ export class Win32Toolbar extends LitElement {
         user-select: none;
       }
 
+      .menu-items {
+        margin: 4px 0 0 -9px;
+      }
+
       .toolbar-container {
         align-items: center;
         background-color: #ece9d8;
@@ -72,112 +70,6 @@ export class Win32Toolbar extends LitElement {
         display: flex;
         height: 100%;
         justify-content: space-between;
-      }
-
-      .toolbar-menu {
-        list-style-type: none;
-        padding: 4px 9px;
-
-        &:hover {
-          background-color: #316ac5;
-          color: #ffffff;
-        }
-
-        &.active {
-          background-color: #316ac5;
-          color: #ffffff;
-
-          & > .toolbar-menu-items {
-            display: block;
-          }
-        }
-      }
-
-      .toolbar-menu-item {
-        display: flex;
-        justify-content: space-between;
-        list-style-type: none;
-        margin: 1px;
-        padding: 4px calc(7px + 1ch);
-
-        &:hover {
-          background-color: #316AC5;
-          color: #ffffff;
-        }
-
-        &.disabled {
-          color: #808080;
-        }
-
-        &.selected {
-          padding-left: 1ch;
-
-          &::before {
-            content: url('/img/check.png');
-          }
-
-          &.radio::before {
-            content: "\\25CF";
-          }
-        }
-
-        &.toolbar-menu {
-          padding-right: 1ch;
-
-          &::after {
-            align-items: center;
-            content: "\\25B6";
-            display: flex;
-            font-size: 6pt;
-            margin-left: 4px;
-          }
-
-          &:hover > .toolbar-menu-items {
-            display: block;
-            left: calc(100% + 5px);
-            margin-top: -4px;
-          }
-        }
-
-        & > span {
-          display: flex;
-          gap: 4ch;
-          justify-content: space-between;
-          margin: 0 1ch;
-          width: 100%;
-
-          &[data-command]::after {
-            content: attr(data-command);
-          }
-
-          &[data-icon]::before {
-            content: var(--icon);
-          }
-        }
-      }
-
-      .toolbar-menu-items {
-        background-color: #ffffff;
-        border: 1px solid #808080;
-        color: #000000;
-        display: none;
-        filter: drop-shadow(3px 2px 2px #00000070);
-        margin-left: -9px;
-        margin-top: 4px;
-        padding: 0;
-        position: absolute;
-        width: max-content;
-      }
-
-      .with-icon {
-        padding: 2px;
-
-        & > span {
-          align-items: center;
-          gap: 1ch;
-          justify-content: start;
-          margin: 0 2px;
-        }
       }`
   ]
 
@@ -190,7 +82,7 @@ export class Win32Toolbar extends LitElement {
   @property({attribute: false})
   toolbarSpec!: ToolbarMenu[]
 
-  @queryAll('li.toolbar-menu')
+  @queryAll('li.menu')
   toolbarItems: NodeListOf<HTMLLIElement> | undefined
 
   closeAll(): void {
@@ -213,18 +105,18 @@ export class Win32Toolbar extends LitElement {
     }
 
     return html`
-      <li class="toolbar-menu ${menu.icon ? 'with-icon' : ''} ${additionalClasses}"
+      <li class="menu ${menu.icon ? 'with-icon' : ''} ${additionalClasses}"
           @click="${this.handleItemClick}"
           @mouseenter="${this.handleMouseEnter}">
         <span style="${styleMap(menuIconStyle)}"
               data-icon="${menu.icon || nothing}">${menu.text}</span>
-        <ul class="toolbar-menu-items">
+        <ul class="menu-items">
           ${items.map(item => {
             if (item === ToolbarUiElement.DIVIDER) {
               return html`
                 <hr/>`
             } else if ('items' in item) {
-              return this.buildMenu(item, 'toolbar-menu-item')
+              return this.buildMenu(item, 'menu-item')
             } else {
               let selected = item.selected
 
@@ -254,10 +146,10 @@ export class Win32Toolbar extends LitElement {
               }
 
               const toolbarMenuItemClasses = {
-                'toolbar-menu-item': true,
+                'menu-item': true,
                 disabled: Boolean(disabled),
                 selected: Boolean(selected),
-                [(menu.selectedStyle || ToolbarSelectionStyle.CHECK).toString()]: true,
+                [(menu.selectedStyle || item.selectedStyle || ToolbarSelectionStyle.CHECK).toString()]: true,
                 'with-icon': Boolean(item.icon)
               }
 

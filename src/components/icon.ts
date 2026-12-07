@@ -1,9 +1,10 @@
 import {property, state} from "lit/decorators.js";
 import {styleMap} from "lit/directives/style-map.js";
-import {css, type CSSResultGroup, html, LitElement} from "lit";
+import {css, type CSSResultGroup, html, LitElement, type TemplateResult} from "lit";
 import {type Launch, launchEvent} from "../lib/events.ts";
 import type {Win32App} from "./app.ts";
 import type {LinkNode} from "../lib/fs.ts";
+import {classMap} from "lit/directives/class-map.js";
 
 export type IconGraphic = {
   small: string,
@@ -11,8 +12,9 @@ export type IconGraphic = {
 }
 
 export enum IconViewMode {
-  Tile = 'tile',
-  List = 'list',
+  Icons = 'icons',
+  Details = 'details',
+  Thumbnails = 'thumbnails',
 }
 
 export abstract class Win32Icon extends LitElement {
@@ -37,8 +39,20 @@ export abstract class Win32Icon extends LitElement {
       border: 1px solid rgba(0, 0, 0, 0);
       line-height: 1.3;
       margin: 1px;
+      max-width: 100%;
+      overflow: hidden;
       padding: 1px;
       text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .expanded {
+      overflow: unset;
+      position: relative;
+      text-overflow: unset;
+      white-space: unset;
+      word-wrap: anywhere;
     }
 
     .icon-wrapper {
@@ -63,7 +77,7 @@ export abstract class Win32Icon extends LitElement {
       text-shadow: 2px 2px 2px rgba(0, 0, 0, 75%);
     }
 
-    .view-list {
+    .view-details {
       flex-direction: row;
 
       .icon-wrapper {
@@ -71,12 +85,34 @@ export abstract class Win32Icon extends LitElement {
       }
     }
 
-    .view-tile {
+    .view-icons {
       flex-direction: column;
       gap: 6px;
 
       .icon-name {
         max-width: 80px;
+      }
+    }
+
+    .view-thumbnails {
+      flex-direction: column;
+      max-width: 100%;
+
+      .icon-wrapper {
+        border: 1px solid #EBEBEE;
+        flex-shrink: 0;
+        height: 96px;
+        width: 96px;
+
+        & > img {
+          margin: auto;
+          max-height: 100%;
+          max-width: 100%;
+        }
+      }
+
+      &.selected .icon-wrapper {
+        border: 1px solid #316ac5;
       }
     }`
 
@@ -99,7 +135,7 @@ export abstract class Win32Icon extends LitElement {
   shadow = false
 
   @property({type: String})
-  viewMode = IconViewMode.Tile
+  viewMode = IconViewMode.Icons
 
   @state()
   selected = false
@@ -134,26 +170,38 @@ export abstract class Win32Icon extends LitElement {
       textStyle.color = this.color
     }
 
-    let iconSize: number
-    let iconGraphic: string
+    let iconElement: TemplateResult
 
-    if (this.viewMode === IconViewMode.Tile) {
-      iconSize = 48
-      iconGraphic = this.icon.large
+    if (this.viewMode === IconViewMode.Details) {
+      iconElement = html`
+        <div class="icon-wrapper">
+          <img src="${this.icon.small}" width="16" height="16"/>
+          <img src="${this.icon.small}" class="filter" width="16" height="16"/>
+        </div>`
+    } else if (this.viewMode === IconViewMode.Icons) {
+      iconElement = html`
+        <div class="icon-wrapper">
+          <img src="${this.icon.large}" width="48" height="48"/>
+          <img src="${this.icon.large}" class="filter" width="48" height="48"/>
+        </div>`
     } else {
-      iconSize = 16
-      iconGraphic = this.icon.small
+      iconElement = html`
+        <div class="icon-wrapper">
+          <img src="${this.icon.large}"/>
+        </div>`
+    }
+
+    const iconClasses = {
+      'icon-name': true,
+      shadowed: this.shadow,
+      expanded: this.selected && (this.viewMode === IconViewMode.Icons || this.viewMode === IconViewMode.Thumbnails),
     }
 
     return html`
       <div class="icon view-${this.viewMode} ${this.selected ? 'selected' : ''}"
-           @click="${this.select}"
-           @dblclick="${this.launch}">
-        <div class="icon-wrapper">
-          <img src="${iconGraphic}" width="${iconSize}" height="${iconSize}"/>
-          <img src="${iconGraphic}" class="filter" width="${iconSize}" height="${iconSize}"/>
-        </div>
-        <span class="icon-name ${this.shadow ? 'shadowed' : ''}" style="${styleMap(textStyle)}">
+           @click="${this.select}" @dblclick="${this.launch}">
+        ${iconElement}
+        <span class="${classMap(iconClasses)}" style="${styleMap(textStyle)}">
           <slot></slot>
         </span>
       </div>`

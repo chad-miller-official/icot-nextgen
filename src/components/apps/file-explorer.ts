@@ -3,6 +3,7 @@ import {customElement, property, query, queryAll, state} from "lit/decorators.js
 import {css, html, nothing, type TemplateResult} from "lit";
 import {
   type FolderNode,
+  getFileExtension,
   getFileLinkNodes,
   getFolderLinkNodes,
   getFormattedTimestamp,
@@ -38,27 +39,32 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   static styles = [
     ...Explorer.styles,
     css`
-      .file-list {
-        display: flex;
-        flex-direction: column;
+      .file-details {
         flex-grow: 1;
         overflow: auto;
       }
 
-      .selected {
-        span {
-          background-color: #316AC5;
-          color: #ffffff;
+      .file-icons {
+        display: grid;
+        grid-auto-columns: var(--icon-width);
+        grid-auto-flow: row;
+        grid-gap: 14px;
+        grid-template-columns: repeat(auto-fill, var(--icon-width));
+        grid-template-rows: max-content;
+      }
 
-          &:hover {
-            color: #ffffff;
-            text-decoration: underline;
-            text-decoration-color: #ffffff;
-          }
-        }
+      .file-icons-wrapper {
+        flex-grow: 1;
+        overflow: auto;
+        padding: 2px 8px;
+      }
 
-        &.unfocused span {
-          background-color: #ece9d8;
+      .menu-items {
+        margin-top: -2px;
+        z-index: 1000;
+
+        &.visible {
+          display: block;
         }
       }
 
@@ -81,6 +87,23 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       .tree-item {
         list-style-type: none;
         width: max-content;
+
+        .selected {
+          span {
+            background-color: #316AC5;
+            color: #ffffff;
+
+            &:hover {
+              color: #ffffff;
+              text-decoration: underline;
+              text-decoration-color: #ffffff;
+            }
+          }
+
+          &.unfocused span {
+            background-color: #ece9d8;
+          }
+        }
       }
 
       .tree-item-label {
@@ -99,40 +122,64 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       }
 
       .tree-view {
-        -webkit-font-smoothing: none;
         border: none;
         flex-grow: 1;
         overflow: auto;
       }
 
-      col.selected {
-        background-color: #f7f7f7;
+      col {
+        &.divider {
+          width: 8px;
+        }
+
+        &.selected {
+          background-color: #f7f7f7;
+        }
       }
 
       table {
-        border-collapse: collapse;
+        border-collapse: separate;
+        border-spacing: 0;
         table-layout: fixed;
+        width: stretch;
       }
 
       td {
         padding: 0 2px;
+      }
+
+      td, th {
+        overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
       }
 
       th {
+        background-color: #eceadb;
         border-bottom: 3px solid #cfc9bb;
         font-weight: normal;
         padding: 5px 5px 5px 10px;
+        position: sticky;
         text-align: start;
-        white-space: nowrap;
+        top: 0;
+        z-index: 1;
 
         &:active {
           background-color: #dedfda;
         }
 
-        &:not(.divider):hover {
-          background-color: #f9f8f2;
-          border-bottom-color: #f9ae13;
+        &:not(.divider) {
+          &:hover {
+            background-color: #f9f8f2;
+            border-bottom-color: #f9ae13;
+          }
+
+          div {
+            display: inline;
+            max-width: 80%;
+            min-width: 20%;
+            width: fit-content;
+          }
         }
 
         &.divider {
@@ -145,27 +192,26 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             width: 1px;
           }
         }
-      }
-
-      thead {
-        background-color: #eceadb;
       }`
   ]
 
-  @query('th[data-column=filename]')
-  filenameHeader!: HTMLTableCellElement
-
-  @query('th[data-column=modified]')
-  modifiedHeader!: HTMLTableCellElement
+  @query('#viewModeButton')
+  viewModeButton!: HTMLButtonElement
 
   @query('.tree-item > .selected')
   selectedTreeItem?: HTMLElement
 
   @queryAll('th')
-  headers!: HTMLTableCellElement[]
+  headers?: HTMLTableCellElement[]
 
   @queryAll('.win32-icon')
   icons!: Win32Icon[]
+
+  @query('table')
+  table?: HTMLTableElement
+
+  @property()
+  viewMode = IconViewMode.Details
 
   @property({type: String})
   windowIcon = DEFAULT_WINDOW_ICON
@@ -175,6 +221,9 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
 
   @state()
   showSidebar = true
+
+  @state()
+  showViewModeMenu = false
 
   @state()
   sortAsc = true
@@ -229,18 +278,37 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
         this.toolbarViewStatusBarItem,
         ToolbarUiElement.DIVIDER,
         {
+          text: 'Thumbnails',
+          selectedStyle: ToolbarSelectionStyle.RADIO,
+          selected: () => this.viewMode === IconViewMode.Thumbnails,
+          action: () => this.viewMode = IconViewMode.Thumbnails,
+        },
+        {
+          text: 'Icons',
+          selectedStyle: ToolbarSelectionStyle.RADIO,
+          selected: () => this.viewMode === IconViewMode.Icons,
+          action: () => this.viewMode = IconViewMode.Icons,
+        },
+        {
+          text: 'Details',
+          selectedStyle: ToolbarSelectionStyle.RADIO,
+          selected: () => this.viewMode === IconViewMode.Details,
+          action: () => this.viewMode = IconViewMode.Details,
+        },
+        ToolbarUiElement.DIVIDER,
+        {
           text: 'Arrange Icons by',
           selectedStyle: ToolbarSelectionStyle.RADIO,
           items: [
             {
               text: 'Name',
               selected: () => this.sortColumn === SortColumn.Filename,
-              action: () => this.sortFiles(this.filenameHeader)
+              action: () => this.handleMenuSort(SortColumn.Filename),
             },
             {
               text: 'Modified',
               selected: () => this.sortColumn === SortColumn.Modified,
-              action: () => this.sortFiles(this.modifiedHeader)
+              action: () => this.handleMenuSort(SortColumn.Modified),
             }
           ],
         },
@@ -286,7 +354,11 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
               return
             }
 
-            precedingHeader.style.width = `${precedingHeader.offsetWidth + event.dx - TH_PADDING}px`
+            const tableStyle = window.getComputedStyle(this.table!)
+            const tableWidth = parseInt(tableStyle.width.replace(/px$/, ''))
+            const widthRatio = (precedingHeader.offsetWidth + event.dx - TH_PADDING) / tableWidth
+
+            precedingHeader.style.width = `${100 * widthRatio}%`
           }
         },
         cursorChecker() {
@@ -323,7 +395,31 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
               @click="${() => this.showSidebar = !this.showSidebar}">
         <img src="/img/file-explorer/tree-view.png"/>
         <span>Folders</span>
-      </button>`
+      </button>
+      <div class="divider"></div>
+      <div>
+        <button type="button" class="tool-button ${this.showViewModeMenu ? 'active' : ''}"
+                @click="${() => this.showViewModeMenu = !this.showViewModeMenu}"
+                id="viewModeButton">
+          <img src="/img/file-explorer/view-mode.png"/>
+          <small>&#9662;</small>
+        </button>
+        <ul class="menu-items ${this.showViewModeMenu ? 'visible' : 'hidden'}"
+            @click="${() => this.showViewModeMenu = false}">
+          <li class="menu-item radio ${this.viewMode === IconViewMode.Thumbnails ? 'selected' : ''}"
+              @click="${() => this.viewMode = IconViewMode.Thumbnails}">
+            <span>Thumbnails</span>
+          </li>
+          <li class="menu-item radio ${this.viewMode === IconViewMode.Icons ? 'selected' : ''}"
+              @click="${() => this.viewMode = IconViewMode.Icons}">
+            <span>Icons</span>
+          </li>
+          <li class="menu-item radio ${this.viewMode === IconViewMode.Details ? 'selected' : ''}"
+              @click="${() => this.viewMode = IconViewMode.Details}">
+            <span>Details</span>
+          </li>
+        </ul>
+      </div>`
   }
 
   protected getAddressBar() {
@@ -340,49 +436,14 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   }
 
   protected getMainContent() {
-    return html`
-      <div class="file-list">
-        <table>
-          <colgroup>
-            <col
-                class="${this.sortColumn === SortColumn.Filename ? 'selected' : ''}"/>
-            <col/>
-            <col
-                class="${this.sortColumn === SortColumn.Modified ? 'selected' : ''}"/>
-          </colgroup>
-          <thead>
-          <tr>
-            <th class="sort asc" data-column="${SortColumn.Filename}"
-                @click="${(event: PointerEvent) => this.sortFiles(event.target as HTMLTableCellElement)}">
-              File Name
-            </th>
-            <th class="divider">
-              <div></div>
-            </th>
-            <th data-column="${SortColumn.Modified}"
-                @click="${(event: PointerEvent) => this.sortFiles(event.target as HTMLTableCellElement)}">
-              Date Modified
-            </th>
-          </tr>
-          </thead>
-          <tbody>
-          ${this.folderNode ? getFolderLinkNodes(this.folderNode).map(linkNode => html`
-            <tr>
-              <td>${until(this.buildIcon(linkNode))}</td>
-              <td class="divider"></td>
-              <td></td>
-            </tr>
-          `) : nothing}
-          ${this.folderNode ? getFileLinkNodes(this.folderNode).map(linkNode => html`
-            <tr>
-              <td>${until(this.buildIcon(linkNode))}</td>
-              <td class="divider"></td>
-              <td>${getFormattedTimestamp(linkNode)}</td>
-            </tr>
-          `) : nothing}
-          </tbody>
-        </table>
-      </div>`
+    switch (this.viewMode) {
+      case IconViewMode.Icons:
+        return this.getMainContentIconView(84)
+      case IconViewMode.Thumbnails:
+        return this.getMainContentIconView(96)
+      default:
+        return this.getMainContentDetailView()
+    }
   }
 
   protected getStatusBarFields() {
@@ -429,21 +490,82 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
     }
 
     icon.cwdSpecPath = this.path
-    icon.viewMode = IconViewMode.List
+    icon.viewMode = this.viewMode
 
     icon.onclick = () => {
       this.selectedIcon = icon
       this.toolbar?.requestUpdate()
     }
 
-    if (path.metadata?.icon) {
-      icon.icon = {
-        small: path.metadata.icon.small || icon.icon.small,
-        large: path.metadata.icon.large || icon.icon.large,
-      }
+    icon.icon = {
+      small: path.metadata?.icon?.small || icon.icon.small,
+      large: this.viewMode === IconViewMode.Thumbnails && /png|jpg$/.test(getFileExtension(path))
+        ? path.physicalPath
+        : (path.metadata?.icon?.large || icon.icon.large)
     }
 
     return icon
+  }
+
+  private getMainContentIconView(iconWidth: number) {
+    return html`
+      <div class="file-icons-wrapper">
+        <div style="${styleMap({'--icon-width': `${iconWidth}px`})}" class="file-icons">
+          ${this.folderNode
+              ? getFolderLinkNodes(this.folderNode).map(linkNode => until(this.buildIcon(linkNode)))
+              : nothing}
+          ${this.folderNode
+              ? getFileLinkNodes(this.folderNode).map(linkNode => until(this.buildIcon(linkNode)))
+              : nothing}
+        </div>
+      </div>
+    `
+  }
+
+  private getMainContentDetailView() {
+    return html`
+      <div class="file-details">
+        <table>
+          <colgroup>
+            <col
+                class="${this.sortColumn === SortColumn.Filename ? 'selected' : ''}"/>
+            <col class="divider"/>
+            <col
+                class="${this.sortColumn === SortColumn.Modified ? 'selected' : ''}"/>
+          </colgroup>
+          <thead>
+          <tr>
+            <th class="sort asc" data-column="${SortColumn.Filename}"
+                @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
+              <div>File Name</div>
+            </th>
+            <th class="divider">
+              <div></div>
+            </th>
+            <th data-column="${SortColumn.Modified}"
+                @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
+              <div>Date Modified</div>
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          ${this.folderNode ? getFolderLinkNodes(this.folderNode).map(linkNode => html`
+            <tr>
+              <td>${until(this.buildIcon(linkNode))}</td>
+              <td class="divider"></td>
+              <td></td>
+            </tr>
+          `) : nothing}
+          ${this.folderNode ? getFileLinkNodes(this.folderNode).map(linkNode => html`
+            <tr>
+              <td>${until(this.buildIcon(linkNode))}</td>
+              <td class="divider"></td>
+              <td>${getFormattedTimestamp(linkNode)}</td>
+            </tr>
+          `) : nothing}
+          </tbody>
+        </table>
+      </div>`
   }
 
   protected handleClick(event: Event): void {
@@ -469,9 +591,23 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
         this.selectedTreeItem.classList.add('unfocused')
       }
     }
+
+    if (!(this.viewModeButton === target || this.viewModeButton.contains(target))) {
+      this.showViewModeMenu = false
+    }
   }
 
-  private sortFiles(target: HTMLTableCellElement): void {
+  private handleMenuSort(sortColumn: SortColumn) {
+    if (this.viewMode === IconViewMode.Details) {
+      this.handleTableHeaderClick(this.renderRoot.querySelector(`th[data-column=${sortColumn}]`)!)
+    } else {
+      this.sortAsc = !this.sortAsc
+      this.sortColumn = sortColumn
+      this.sortFiles()
+    }
+  }
+
+  private handleTableHeaderClick(target: HTMLTableCellElement) {
     if (target.classList.contains('sort')) {
       if (target.classList.contains('asc')) {
         target.classList.remove('asc')
@@ -483,7 +619,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
 
       this.sortAsc = !this.sortAsc
     } else {
-      this.headers.forEach(th => th.classList.remove('sort'))
+      this.headers?.forEach(th => th.classList.remove('sort'))
 
       target.classList.add('sort')
       target.classList.add('asc')
@@ -492,6 +628,10 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       this.sortAsc = true
     }
 
+    this.sortFiles()
+  }
+
+  private sortFiles(): void {
     switch (this.sortColumn) {
       case SortColumn.Filename:
         const sortAlphabetical = this.sortAsc
@@ -533,6 +673,11 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             <button type="button" id="treeView" class="tool-button" disabled>
               <img src="/img/file-explorer/tree-view.png"/>
               <span>Folders</span>
+            </button>
+            <div class="divider"></div>
+            <button type="button" class="tool-button" disabled>
+              <img src="/img/file-explorer/view-mode.png"/>
+              <span>&#9662;</span>
             </button>
           </div>
           <div class="navigation">

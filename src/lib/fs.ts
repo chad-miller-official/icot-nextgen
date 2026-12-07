@@ -224,7 +224,6 @@ export function getFolderLinkNodes(folderNode: FolderNode): LinkNode[] {
 }
 
 export async function linkNodeToIcon(linkNode: LinkNode): Promise<Win32Icon> {
-  const title = getLinkName(linkNode)
   let icon: Win32Icon
 
   if (linkNode.type === LinkNodeType.File) {
@@ -276,7 +275,7 @@ export async function linkNodeToIcon(linkNode: LinkNode): Promise<Win32Icon> {
     }
   }
 
-  icon.innerText = title
+  icon.innerText = linkNode.metadata?.alias || getLinkName(linkNode)
   icon.classList.add('win32-icon')
 
   return icon

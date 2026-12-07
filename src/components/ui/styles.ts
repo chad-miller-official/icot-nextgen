@@ -55,6 +55,119 @@ export const EXTENDED_UI_STYLE = css`
     height: 85%;
     margin: 2px;
     width: 1px;
+  }
+
+  li.menu {
+    list-style-type: none;
+    padding: 4px 9px;
+
+    &:hover {
+      background-color: #316ac5;
+      color: #ffffff;
+    }
+
+    &.active {
+      background-color: #316ac5;
+      color: #ffffff;
+
+      & > .menu-items {
+        display: block;
+      }
+    }
+  }
+
+  ul.menu-items {
+    background-color: #ffffff;
+    border: 1px solid #808080;
+    color: #000000;
+    display: none;
+    filter: drop-shadow(3px 2px 2px #00000070);
+    padding: 0;
+    position: absolute;
+    width: max-content;
+
+    .bold {
+      font-weight: bold;
+    }
+
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      list-style-type: none;
+      margin: 1px;
+      padding: 4px calc(7px + 1ch);
+
+      &:hover {
+        background-color: #316AC5;
+        color: #ffffff;
+      }
+
+      &.disabled {
+        color: #808080;
+      }
+
+      &.selected {
+        padding-left: 1ch;
+
+        &::before {
+          content: url('/img/check.png');
+        }
+
+        &.radio::before {
+          content: "\\25CF";
+        }
+      }
+
+      &.menu {
+        padding-right: 1ch;
+
+        &::after {
+          align-items: center;
+          content: "\\25B6";
+          display: flex;
+          font-size: 6pt;
+          margin-left: 4px;
+        }
+
+        &:hover > .menu-items {
+          display: block;
+          left: calc(100% + 5px);
+          margin-top: -4px;
+        }
+      }
+
+      & > span {
+        display: flex;
+        gap: 4ch;
+        justify-content: space-between;
+        margin: 0 1ch;
+        width: 100%;
+
+        &[data-command]::after {
+          content: attr(data-command);
+        }
+
+        &[data-icon]::before {
+          content: var(--icon);
+        }
+      }
+    }
+
+    .with-icon {
+      padding: 2px;
+
+      & > span {
+        align-items: center;
+        gap: 1ch;
+        justify-content: start;
+        margin: 0 2px;
+      }
+    }
+
+    hr {
+      color: #808080;
+      margin: 0 4px;
+    }
   }`
 
 export const OLD_UI_STYLE = css`
