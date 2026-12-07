@@ -96,7 +96,6 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
         border-bottom: 1px groove #c7c5b2;
         display: flex;
         gap: 1px;
-        margin: 1px 0;
 
         button {
           padding: 9px 7px;
