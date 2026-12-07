@@ -1,7 +1,7 @@
 import {css, html, type TemplateResult} from "lit";
 import {Win32App} from "../app.ts";
 import {customElement, property, query, state} from "lit/decorators.js";
-import {type FolderNode, type LinkNode, loadFolderNode} from "../../lib/fs.ts";
+import {type FolderNode, getFileExtension, type LinkNode, loadFolderNode} from "../../lib/fs.ts";
 import {Task, TaskStatus} from "@lit/task";
 import Panzoom, {type PanzoomObject} from "@panzoom/panzoom";
 import {styleMap} from "lit/directives/style-map.js";
@@ -98,6 +98,8 @@ export class ImageGallery extends Win32App {
     task: async ([src]) => {
       try {
         return loadFolderNode(src).then((data) => {
+          data.links = data.links.filter(path => /jpg|png|bmp/.test(getFileExtension(path)))
+
           if (this.fileLinkNode) {
             this.currentIndex = data.links.map(path => path.physicalPath).indexOf(this.fileLinkNode.physicalPath)
           }
