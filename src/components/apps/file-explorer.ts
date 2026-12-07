@@ -215,6 +215,12 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   windowTitle = 'File Explorer'
 
   @state()
+  columnWidths = new Map([
+    [SortColumn.Filename, 200],
+    [SortColumn.Modified, 200]
+  ])
+
+  @state()
   showSidebar = true
 
   @state()
@@ -349,7 +355,9 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
               return
             }
 
-            precedingHeader.style.width = `${(precedingHeader.offsetWidth + event.dx - TH_PADDING)}px`
+            const newWidth = (precedingHeader.offsetWidth + event.dx - TH_PADDING)
+            this.columnWidths = new Map(this.columnWidths)
+            this.columnWidths.set(precedingHeader.dataset.column as SortColumn, newWidth)
           }
         },
         cursorChecker() {
@@ -528,14 +536,16 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
           </colgroup>
           <thead>
           <tr>
-            <th class="sort asc" data-column="${SortColumn.Filename}" style="width: 200px"
+            <th class="sort asc" data-column="${SortColumn.Filename}"
+                style="${styleMap({width: `${this.columnWidths.get(SortColumn.Filename)}px`})}"
                 @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
               File Name
             </th>
             <th class="divider draggable">
               <div></div>
             </th>
-            <th data-column="${SortColumn.Modified}" style="width: 200px"
+            <th data-column="${SortColumn.Modified}"
+                style="${styleMap({width: `${this.columnWidths.get(SortColumn.Modified)}px`})}"
                 @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
               Date Modified
             </th>
