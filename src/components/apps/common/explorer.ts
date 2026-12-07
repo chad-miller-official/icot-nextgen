@@ -31,7 +31,6 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
         #sidebar {
           display: flex;
           flex-direction: column;
-          min-width: 12ch;
         }
       }
 
@@ -233,11 +232,16 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
         startAxis: 'x',
         lockAxis: 'x',
         listeners: {
+          start: () => {
+            this.sidebar.style.minWidth = 'unset'
+          },
           move: (event: DragEvent) => {
             const newWidth = this.sidebar.offsetWidth + event.dx
             this.sidebar.style.width = `${newWidth}px`
-            this.sidebar.style.maxWidth = `${newWidth}px`
             Explorer.sidebarWidth = newWidth
+          },
+          end: () => {
+            this.sidebar.style.minWidth = `${Explorer.sidebarWidth}px`
           }
         },
         cursorChecker() {

@@ -207,7 +207,7 @@ export function getFileExtension(linkNode: LinkNode): string {
 }
 
 export function getFormattedTimestamp(linkNode: LinkNode, folderNode?: FolderNode): string {
-  return dayjs(folderNode?.metadata?.timestamp || linkNode.metadata?.timestamp)
+  return dayjs(linkNode.metadata?.timestamp || folderNode?.metadata?.timestamp)
     .format('dddd, MMMM D, YYYY [at] h:mm A')
 }
 
