@@ -86,6 +86,7 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
 
       .explorer-divider {
         background-color: #eee9d5;
+        min-width: 5px;
         width: 5px;
       }
 
@@ -236,6 +237,7 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
           move: (event: DragEvent) => {
             const newWidth = this.sidebar.offsetWidth + event.dx
             this.sidebar.style.width = `${newWidth}px`
+            this.sidebar.style.maxWidth = `${newWidth}px`
             Explorer.sidebarWidth = newWidth
           }
         },
@@ -291,7 +293,10 @@ export abstract class Explorer<T> extends BasicNavigable(Win32App) {
           </form>
           <div class="explorer">
             <div id="sidebar" class="${this.showSidebar ? '' : 'hidden'}"
-                 style="${styleMap({width: `${Explorer.sidebarWidth}px`})}">
+                 style="${styleMap({
+                   width: `${Explorer.sidebarWidth}px`,
+                   minWidth: `${Explorer.sidebarWidth}px`
+                 })}">
               <div class="sidebar-header">
                 Favorites
                 <button type="button" id="closeButton" class="tool-button"

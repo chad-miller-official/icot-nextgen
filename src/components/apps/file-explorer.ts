@@ -175,13 +175,6 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             background-color: #f9f8f2;
             border-bottom-color: #f9ae13;
           }
-
-          div {
-            display: inline;
-            max-width: 80%;
-            min-width: 20%;
-            width: fit-content;
-          }
         }
 
         &.divider {
@@ -356,11 +349,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
               return
             }
 
-            const tableStyle = window.getComputedStyle(this.table!)
-            const tableWidth = parseInt(tableStyle.width.replace(/px$/, ''))
-            const widthRatio = (precedingHeader.offsetWidth + event.dx - TH_PADDING) / tableWidth
-
-            precedingHeader.style.width = `${100 * widthRatio}%`
+            precedingHeader.style.width = `${(precedingHeader.offsetWidth + event.dx - TH_PADDING)}px`
           }
         },
         cursorChecker() {
@@ -534,20 +523,26 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             <col class="divider"/>
             <col
                 class="${this.sortColumn === SortColumn.Modified ? 'selected' : ''}"/>
+            <col class="divider"/>
+            <col/>
           </colgroup>
           <thead>
           <tr>
-            <th class="sort asc" data-column="${SortColumn.Filename}"
+            <th class="sort asc" data-column="${SortColumn.Filename}" style="width: 200px"
                 @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
-              <div>File Name</div>
+              File Name
             </th>
             <th class="divider draggable">
               <div></div>
             </th>
-            <th data-column="${SortColumn.Modified}"
+            <th data-column="${SortColumn.Modified}" style="width: 200px"
                 @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
-              <div>Date Modified</div>
+              Date Modified
             </th>
+            <th class="divider draggable">
+              <div></div>
+            </th>
+            <th></th>
           </tr>
           </thead>
           <tbody>
