@@ -555,7 +555,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             <tr>
               <td>${until(this.buildIcon(linkNode))}</td>
               <td class="divider"></td>
-              <td></td>
+              <td>${getFormattedTimestamp(linkNode)}</td>
             </tr>
           `) : nothing}
           ${this.folderNode ? getFileLinkNodes(this.folderNode).map(linkNode => html`
