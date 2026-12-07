@@ -1,6 +1,6 @@
 # Website file system
 public/data/*
-!public/data/_*.json
+!public/data/_*.example.json
 public/fs/*
 
 .DS_Store

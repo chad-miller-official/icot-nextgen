@@ -1,0 +1,21 @@
+{
+  "favorites": [
+    {
+      "title": "Folder 1",
+      "favorites": [
+        {
+          "url": "https://example.com/",
+          "title": "Example.com"
+        },
+        {
+          "url": "https://example.net/",
+          "title": "Example.net"
+        }
+      ]
+    },
+    {
+      "url": "https://example.org/",
+      "title": "Example.org"
+    }
+  ]
+}
