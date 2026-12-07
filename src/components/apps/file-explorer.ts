@@ -58,7 +58,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       .file-icons-wrapper {
         flex-grow: 1;
         overflow: auto;
-        padding: 2px 8px;
+        padding: 8px;
       }
 
       .menu-items {
@@ -498,7 +498,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
 
     icon.icon = {
       small: path.metadata?.icon?.small || icon.icon.small,
-      large: this.viewMode === IconViewMode.Thumbnails && /png|jpg$/.test(getFileExtension(path))
+      large: this.viewMode === IconViewMode.Thumbnails && /png|jpg|bmp$/.test(getFileExtension(path))
         ? path.physicalPath
         : (path.metadata?.icon?.large || icon.icon.large)
     }

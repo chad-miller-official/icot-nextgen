@@ -4,8 +4,8 @@ import {Win32Icon} from "../icon.ts";
 @customElement('gallery-icon')
 export class GalleryIcon extends Win32Icon {
   icon = {
-    small: '/img/icons/small/gallery-small.ico',
-    large: '/img/icons/gallery.ico',
+    small: '/img/icons/small/bmp-small.ico',
+    large: '/img/icons/bmp.ico',
   }
 
   getLaunchOptions() {

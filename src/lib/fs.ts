@@ -257,7 +257,14 @@ export async function linkNodeToIcon(linkNode: LinkNode): Promise<Win32Icon> {
         break
       case 'jpg':
       case 'png':
+      case 'bmp':
         icon = await import('../components/icons/gallery-icon.ts').then(module => new module.GalleryIcon())
+
+        icon.icon = {
+          small: `/img/icons/${extension}-small.ico`,
+          large: `/img/icons/${extension}.ico`,
+        }
+
         break
       case 'txt':
         icon = await import('../components/icons/plaintext-icon.ts').then(module => new module.PlainTextIcon())
