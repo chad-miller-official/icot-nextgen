@@ -1,4 +1,4 @@
-This website was built with the following libraries and assets:
+This website was built with the following libraries, assets, and references:
 
 - Lit.js for facilitating web components -
     https://lit.dev/
@@ -8,14 +8,19 @@ This website was built with the following libraries and assets:
     https://github.com/timmywil/panzoom
 - day.js for timestamp formatting -
     https://day.js.org/
+- idb for IndexedDB wrapper -
+    https://github.com/jakearchibald/idb
 - XP.css for component styling -
     https://github.com/botoxparty/XP.css
 - Windows XP boot screen animation stolen from MacThePlaneh -
     https://www.deviantart.com/mactheplaneh/art/Long-live-Windows-XP-bootscreen-animated-gif-506557247
+- Windows XP Visual Guidelines -
+    http://interface.free.fr/Archives/GUI_Xp.pdf
 
-All UI elements and icons, except for those provided by XP.css, were extracted from various Windows XP .dll and .exe
-files.
+All UI elements and icons, except for those provided by XP.css, were extracted from various Windows
+XP .dll and .exe files.
 
-This website was built without AI tooling or agents. All code was written by hand. In some instances, searching Google
-for a solution to a problem yielded an AI-generated result containing code, which was inspected, verified, and reworked
-before being manually inserted into this website's codebase.
+This website was built without AI tooling or agents. All code was written by hand. In some
+instances, searching Google for a solution to a problem yielded an AI-generated result containing
+code, which was inspected, verified, and reworked before being manually inserted into this website's
+codebase.
