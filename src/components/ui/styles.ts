@@ -14,6 +14,7 @@ export const EXTENDED_UI_STYLE = css`
     display: flex;
     gap: 8px;
     justify-content: center;
+    margin-top: 1px;
     min-height: 0;
     min-width: 0;
     padding: 1px 4px;
