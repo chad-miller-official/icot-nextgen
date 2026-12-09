@@ -1,6 +1,7 @@
 import {type IconGraphic, Win32Icon} from "../components/icon.ts";
 import {type DBSchema, type IDBPDatabase, openDB} from "idb";
 import dayjs from "dayjs";
+import {load} from "js-yaml";
 
 const FILE_SYSTEM_STORE = 'file-system'
 const SYSTEM_FOLDERS: Map<SystemFolder, string> = new Map()
@@ -97,8 +98,8 @@ export async function initDb() {
   })
 
   try {
-    const response = await fetch("/data/_folders.json")
-    const folders = await response.json()
+    const response = await fetch("/data/_folders.yaml")
+    const folders: any = load(await response.text())
     const root = Object.keys(folders)[0]
     const records = loadFoldersHelper('', root, folders[root])
 
@@ -159,8 +160,13 @@ export async function loadFolderNode(path: string, omitFileLinks: boolean = fals
       throw new Error(`Failed to load files data: ${record.filesJson}`)
     }
 
-    const filesResponseJson = await filesResponse.json()
-    const pathRoot: string = filesResponseJson.pathRoot || ''
+    const filesResponseJson: any = load(await filesResponse.text())
+    let pathRoot: string | undefined = filesResponseJson.pathRoot
+
+    if (pathRoot && !pathRoot.endsWith('/')) {
+      pathRoot += '/'
+    }
+
     const protoNodes = filesResponseJson.paths as { path: string, $: FsMetadata }[]
 
     fileLinks = protoNodes
@@ -168,7 +174,7 @@ export async function loadFolderNode(path: string, omitFileLinks: boolean = fals
       .map(n => {
         return {
           type: LinkNodeType.File,
-          physicalPath: `${pathRoot}${n.path}`,
+          physicalPath: `${pathRoot || ''}${n.path}`,
           logicalPath: `${path}\\${n.path.split('/').pop()}`,
           metadata: n.$,
         }
@@ -207,7 +213,7 @@ export function getFileExtension(linkNode: LinkNode): string {
 }
 
 export function getFormattedTimestamp(linkNode: LinkNode, folderNode?: FolderNode): string {
-  return dayjs(linkNode.metadata?.timestamp || folderNode?.metadata?.timestamp)
+  return dayjs(linkNode.metadata?.timestamp || folderNode?.metadata?.timestamp || 0)
     .format('dddd, MMMM D, YYYY [at] h:mm A')
 }
 

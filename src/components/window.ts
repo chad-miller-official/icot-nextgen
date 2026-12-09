@@ -621,8 +621,8 @@ export class Win32Window extends LitElement {
             <div class="${classMap(titleBarClass)}" @dblclick="${this.handleDblClick}">
               <div class="title-bar-text">
                 ${this.thumbnail ? html`
-                  <div class="title-bar-icon"
-                       style="${styleMap({'backgroundImage': `url(${this.thumbnail})`})}"></div>` : nothing}
+            <div class="title-bar-icon"
+                 style="${styleMap({'backgroundImage': `url(${this.thumbnail})`})}"></div>` : nothing}
                 <div class="title">${this.title}</div>
               </div>
               <div class="title-bar-controls">

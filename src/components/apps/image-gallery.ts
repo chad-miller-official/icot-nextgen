@@ -268,7 +268,9 @@ export class ImageGallery extends Win32App {
     return this.pathLoaderTask.render({
       pending: () => this.getFallbackContent('Loading...'),
       complete: (folderNode: FolderNode) => {
-        const wrapperStyle = {backgroundImage: `url('${folderNode.links[this.currentIndex].physicalPath}')`}
+        const wrapperStyle = {
+          backgroundImage: `url('${folderNode.links[this.currentIndex].physicalPath.replace("'", "\\'")}')`
+        }
 
         return this.isSlideshow ? html`
           <div class="app" @click="${this.handleClick}">

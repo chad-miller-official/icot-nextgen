@@ -121,8 +121,8 @@ export abstract class Win32Icon extends LitElement {
 
         & > img {
           margin: auto;
-          max-height: 100%;
-          max-width: 100%;
+          max-height: 96px;
+          max-width: 96px;
         }
       }
     }`
