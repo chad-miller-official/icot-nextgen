@@ -173,11 +173,17 @@ export async function loadFolderNode(path: string, omitFileLinks: boolean = fals
     fileLinks = protoNodes
       .sort((a, b) => a.path.localeCompare(b.path))
       .map(n => {
+        const metadata = n.$
+
+        if (metadata.icon?.thumbnail) {
+          metadata.icon.thumbnail = `${pathRoot}${metadata.icon.thumbnail}`
+        }
+
         return {
           type: LinkNodeType.File,
           physicalPath: `${pathRoot || ''}${n.path}`,
           logicalPath: `${path}\\${n.path.split('/').pop()}`,
-          metadata: n.$,
+          metadata,
         }
       })
   }
@@ -308,6 +314,7 @@ export async function linkNodeToIcon(linkNode: LinkNode): Promise<Win32Icon> {
     icon.icon = {
       small: linkNode.metadata.icon.small || icon.icon.small,
       large: linkNode.metadata.icon.large || icon.icon.large,
+      thumbnail: linkNode.metadata.icon.thumbnail,
     }
   }
 

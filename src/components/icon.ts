@@ -9,6 +9,7 @@ import {classMap} from "lit/directives/class-map.js";
 export type IconGraphic = {
   small: string,
   large: string,
+  thumbnail?: string,
 }
 
 export enum IconViewMode {
@@ -183,23 +184,37 @@ export abstract class Win32Icon extends LitElement {
 
     let iconElement: TemplateResult
 
+    switch (this.viewMode) {
+      case IconViewMode.Details:
+        iconElement = html`
+          <div class="icon-wrapper">
+            <img src="${this.icon.small}" width="16" height="16"/>
+            <img src="${this.icon.small}" class="filter" width="16" height="16"/>
+          </div>`
+
+        break
+      case IconViewMode.Thumbnails:
+        iconElement = html`
+          <div class="icon-wrapper">
+            <img src="${this.icon.thumbnail || this.icon.large}"/>
+          </div>`
+
+        break
+      default:
+        iconElement = html`
+          <div class="icon-wrapper">
+            <img src="${this.icon.large}" width="48" height="48"/>
+            <img src="${this.icon.large}" class="filter" width="48" height="48"/>
+          </div>`
+        break
+    }
+
     if (this.viewMode === IconViewMode.Details) {
-      iconElement = html`
-        <div class="icon-wrapper">
-          <img src="${this.icon.small}" width="16" height="16"/>
-          <img src="${this.icon.small}" class="filter" width="16" height="16"/>
-        </div>`
+
     } else if (this.viewMode === IconViewMode.Icons) {
-      iconElement = html`
-        <div class="icon-wrapper">
-          <img src="${this.icon.large}" width="48" height="48"/>
-          <img src="${this.icon.large}" class="filter" width="48" height="48"/>
-        </div>`
+
     } else {
-      iconElement = html`
-        <div class="icon-wrapper">
-          <img src="${this.icon.large}"/>
-        </div>`
+
     }
 
     const iconClasses = {

@@ -3,7 +3,6 @@ import {customElement, property, query, queryAll, state} from "lit/decorators.js
 import {css, html, nothing, type TemplateResult} from "lit";
 import {
   type FolderNode,
-  getFileExtension,
   getFileLinkNodes,
   getFolderLinkNodes,
   getFormattedSize,
@@ -506,9 +505,8 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
 
     icon.icon = {
       small: path.metadata?.icon?.small || icon.icon.small,
-      large: this.viewMode === IconViewMode.Thumbnails && /png|jpg|bmp$/.test(getFileExtension(path))
-        ? path.physicalPath
-        : (path.metadata?.icon?.large || icon.icon.large)
+      large: path.metadata?.icon?.large || icon.icon.large,
+      thumbnail: path.metadata?.icon?.thumbnail,
     }
 
     return icon
