@@ -558,7 +558,7 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             <th class="divider draggable">
               <div></div>
             </th>
-            <th data="column=${SortColumn.Modified}"
+            <th data-column="${SortColumn.Modified}"
                 style="${styleMap({width: `${this.columnWidths.get(SortColumn.Modified)}px`})}"
                 @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
               Date Modified
