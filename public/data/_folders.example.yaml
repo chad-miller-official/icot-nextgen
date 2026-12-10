@@ -1,0 +1,35 @@
+---
+'C:':
+  "$":
+    alias: Local Disk (C:)
+    icon:
+      small: "/img/icons/small/disk-small.ico"
+      large: "/img/icons/disk.ico"
+    systemFolder: Root
+  Users:
+    Chad:
+      My Documents:
+        ".": "/data/my-documents.json"
+        "$":
+          systemFolder: My Documents
+      My Music:
+        "$":
+          icon:
+            small: "/img/icons/small/my-music-small.ico"
+            large: "/img/icons/my-music.ico"
+          systemFolder: My Music
+        ".": "/data/my-music.json"
+      My Pictures:
+        "$":
+          icon:
+            small: "/img/icons/small/my-pictures-small.ico"
+            large: "/img/icons/my-pictures.ico"
+          systemFolder: My Pictures
+        ".": "/data/my-pictures.json"
+      My Videos:
+        "$":
+          icon:
+            small: "/img/icons/small/my-videos-small.ico"
+            large: "/img/icons/my-videos.ico"
+          systemFolder: My Videos
+        ".": "/data/my-videos.json"
