@@ -36,6 +36,7 @@ type FsMetadata = {
   alias?: string,
   icon?: Partial<IconGraphic>,
   timestamp?: number,
+  size?: number,
 }
 
 type FsRecord = {
@@ -215,6 +216,25 @@ export function getFileExtension(linkNode: LinkNode): string {
 export function getFormattedTimestamp(linkNode: LinkNode, folderNode?: FolderNode): string {
   return dayjs(linkNode.metadata?.timestamp || folderNode?.metadata?.timestamp || 0)
     .format('dddd, MMMM D, YYYY [at] h:mm A')
+}
+
+export function getFormattedSize(linkNode: LinkNode): string {
+  const size = linkNode.metadata?.size
+
+  if (!size) {
+    return ''
+  }
+
+  const units = ['B', 'KB', 'MB', 'GB']
+  const i = Math.min(Math.floor(Math.log(size) / Math.log(1000)), units.length - 1)
+  const value = size / Math.pow(1000, i)
+
+  const formatted = Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: 1
+  }).format(value)
+
+  return `${formatted} ${units[i]}`
 }
 
 export function getParentFolderName(folderNode: FolderNode): string {

@@ -6,6 +6,7 @@ import {
   getFileExtension,
   getFileLinkNodes,
   getFolderLinkNodes,
+  getFormattedSize,
   getFormattedTimestamp,
   getLinkName,
   getSystemFolderName,
@@ -32,7 +33,8 @@ const TH_PADDING = 15
 
 enum SortColumn {
   Filename = 'filename',
-  Modified = 'modified'
+  Modified = 'modified',
+  Size = 'size',
 }
 
 @customElement('file-explorer')
@@ -217,7 +219,8 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   @state()
   columnWidths = new Map([
     [SortColumn.Filename, 200],
-    [SortColumn.Modified, 200]
+    [SortColumn.Size, 100],
+    [SortColumn.Modified, 200],
   ])
 
   @state()
@@ -305,6 +308,11 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
               text: 'Name',
               selected: () => this.sortColumn === SortColumn.Filename,
               action: () => this.handleMenuSort(SortColumn.Filename),
+            },
+            {
+              text: 'Size',
+              selected: () => this.sortColumn === SortColumn.Size,
+              action: () => this.handleMenuSort(SortColumn.Size),
             },
             {
               text: 'Modified',
@@ -526,11 +534,11 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
       <div class="file-details">
         <table>
           <colgroup>
-            <col
-                class="${this.sortColumn === SortColumn.Filename ? 'selected' : ''}"/>
+            <col class="${this.sortColumn === SortColumn.Filename ? 'selected' : ''}"/>
             <col class="divider"/>
-            <col
-                class="${this.sortColumn === SortColumn.Modified ? 'selected' : ''}"/>
+            <col class="${this.sortColumn === SortColumn.Size ? 'selected' : ''}"/>
+            <col class="divider"/>
+            <col class="${this.sortColumn === SortColumn.Modified ? 'selected' : ''}"/>
             <col class="divider"/>
             <col/>
           </colgroup>
@@ -544,7 +552,15 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             <th class="divider draggable">
               <div></div>
             </th>
-            <th data-column="${SortColumn.Modified}"
+            <th data-column="${SortColumn.Size}"
+                style="${styleMap({width: `${this.columnWidths.get(SortColumn.Size)}px`})}"
+                @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
+              Size
+            </th>
+            <th class="divider draggable">
+              <div></div>
+            </th>
+            <th data="column=${SortColumn.Modified}"
                 style="${styleMap({width: `${this.columnWidths.get(SortColumn.Modified)}px`})}"
                 @click="${(event: Event) => this.handleTableHeaderClick(event.target as HTMLTableCellElement)}">
               Date Modified
@@ -560,14 +576,22 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
             <tr>
               <td>${until(this.buildIcon(linkNode))}</td>
               <td class="divider"></td>
+              <td></td>
+              <td class="divider"></td>
               <td>${getFormattedTimestamp(linkNode, this.folderNode)}</td>
+              <td class="divider"></td>
+              <td></td>
             </tr>
           `) : nothing}
           ${this.folderNode ? getFileLinkNodes(this.folderNode).map(linkNode => html`
             <tr>
               <td>${until(this.buildIcon(linkNode))}</td>
               <td class="divider"></td>
+              <td>${getFormattedSize(linkNode)}</td>
+              <td class="divider"></td>
               <td>${getFormattedTimestamp(linkNode, this.folderNode)}</td>
+              <td class="divider"></td>
+              <td></td>
             </tr>
           `) : nothing}
           </tbody>
@@ -639,24 +663,32 @@ export class FileExplorer extends FileViewer(Explorer<string>) {
   }
 
   private sortFiles(): void {
+    let sorter: (a: LinkNode, b: LinkNode) => number
+
     switch (this.sortColumn) {
       case SortColumn.Filename:
-        const sortAlphabetical = this.sortAsc
+        sorter = this.sortAsc
           ? (a: LinkNode, b: LinkNode) => getLinkName(a).localeCompare(getLinkName(b))
           : (a: LinkNode, b: LinkNode) => getLinkName(b).localeCompare(getLinkName(a))
 
-        this.folderNode?.links.sort(sortAlphabetical)
+        break
+      case SortColumn.Size:
+        sorter = this.sortAsc
+          ? (a: LinkNode, b: LinkNode) => (a.metadata?.size || 0) - (b.metadata?.size || 0)
+          : (a: LinkNode, b: LinkNode) => (b.metadata?.size || 0) - (a.metadata?.size || 0)
 
         break
       case SortColumn.Modified:
-        this.folderNode?.links.sort(
-          this.sortAsc
-            ? (a, b) => (a.metadata?.timestamp || 0) - (b.metadata?.timestamp || 0)
-            : (a, b) => (b.metadata?.timestamp || 0) - (a.metadata?.timestamp || 0)
-        )
+        sorter = this.sortAsc
+          ? (a: LinkNode, b: LinkNode) => (a.metadata?.timestamp || 0) - (b.metadata?.timestamp || 0)
+          : (a: LinkNode, b: LinkNode) => (b.metadata?.timestamp || 0) - (a.metadata?.timestamp || 0)
 
         break
+      default:
+        return
     }
+
+    this.folderNode?.links.sort(sorter)
   }
 
   private getFallbackContent(text: string): TemplateResult<1> {
