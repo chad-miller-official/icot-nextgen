@@ -138,6 +138,9 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
   @property({type: String})
   windowIcon = '/img/icons/small/media-player-small.ico'
 
+  @property({type: Boolean})
+  autoplay = true
+
   @property({type: String})
   fileLinkNode?: LinkNode
 
@@ -422,7 +425,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
     switch (this.mimeType?.split('/')[0]) {
       case 'audio':
         playerElement = html`
-          <audio id="player" autoplay @timeupdate="${this.handleTimeUpdate}"
+          <audio id="player" autoplay="${this.autoplay}" @timeupdate="${this.handleTimeUpdate}"
                  @loadedmetadata="${this.handleLoadedMetadata}"
                  @ended="${this.handleEnded}" @play="${this.handlePlay}">
             ${source}
@@ -430,7 +433,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
         break
       case 'video':
         playerElement = html`
-          <video id="player" autoplay @timeupdate="${this.handleTimeUpdate}"
+          <video id="player" autoplay="${this.autoplay}" @timeupdate="${this.handleTimeUpdate}"
                  @loadedmetadata="${this.handleLoadedMetadata}"
                  @ended="${this.handleEnded}" @play="${this.handlePlay}">
             ${source}

@@ -26,6 +26,17 @@ export function launchEvent(
   })
 }
 
+export const LAUNCHED_EVENT = 'launched'
+export type LaunchedEvent = { launchedAppId: string }
+
+export function launchedEvent(launchedAppId: string): CustomEvent<LaunchedEvent> {
+  return new CustomEvent<LaunchedEvent>(LAUNCHED_EVENT, {
+    detail: {launchedAppId},
+    bubbles: true,
+    composed: true,
+  })
+}
+
 export const ACTIVE_WINDOW_CHANGE_EVENT = 'active-window-change'
 export type ActiveWindowChange = { targetAppId?: string }
 

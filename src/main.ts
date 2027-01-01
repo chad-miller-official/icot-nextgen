@@ -1,5 +1,38 @@
-import {launchEvent} from "./lib/events.ts";
-import {initDb, LinkNodeType} from "./lib/fs.ts";
+import {LAUNCHED_EVENT, launchEvent} from "./lib/events.ts"
+import {initDb, LinkNodeType} from "./lib/fs.ts"
+
+function handleLaunchedEvent() {
+  const desktop = document.querySelector('#desktop')!
+
+  desktop.dispatchEvent(
+    launchEvent(async () => {
+        const module = await import('./components/apps/media-player.ts')
+        const mediaPlayer = new module.MediaPlayer()
+
+        mediaPlayer.fileLinkNode = {
+          type: LinkNodeType.File,
+          physicalPath: '/fs/my-videos/Ammad Bakari - Maybe I Dont Get It.mp4',
+          logicalPath: 'C:\\Users\\Chad\\My Videos\\Ammad Bakari - Maybe I Dont Get It.mp4'
+        }
+
+        mediaPlayer.windowTitle = "Media Player - Ammad Bakari - Maybe I Don't Get It.mp4 (stopped)"
+        mediaPlayer.autoplay = false
+        return mediaPlayer
+      },
+      {
+        location: {
+          x: 350,
+          y: 220,
+        },
+        size: {
+          width: 640,
+          height: 600,
+        },
+      })
+  )
+
+  desktop.removeEventListener(LAUNCHED_EVENT, handleLaunchedEvent)
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
   Promise.all([
@@ -10,8 +43,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     splash.classList.add('hidden')
   })
 
+  const desktop = document.querySelector('#desktop')!
+  desktop.addEventListener(LAUNCHED_EVENT, handleLaunchedEvent)
 
-  document.querySelector('#desktop')!.dispatchEvent(
+  desktop.dispatchEvent(
     launchEvent(async () => {
         const module = await import('./components/apps/notepad.ts')
         const notepad = new module.Notepad()
@@ -27,12 +62,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       {
         location: {
-          x: 260,
-          y: 60
+          x: 150,
+          y: 25,
         },
         size: {
-          width: 550,
-          height: 500,
+          width: 750,
+          height: 675,
         },
       })
   )
