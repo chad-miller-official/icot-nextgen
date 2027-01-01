@@ -6,7 +6,7 @@ import {styleMap} from "lit/directives/style-map.js";
 import type {ResizeEvent} from "@interactjs/actions/resize/plugin";
 import {
   activeWindowChangeEvent,
-  CLOSE_WINDOW_EVENT,
+  CLOSE_WINDOW_EVENT, launchedEvent,
   WINDOW_PROPERTY_CHANGE_EVENT,
   type WindowProperties
 } from "../lib/events.ts";
@@ -265,6 +265,8 @@ export class Win32Window extends LitElement {
       this.style.transform = `translate(${this.location.x}px, ${this.location.y}px)`
 
       loaderObserver.disconnect()
+
+      this.dispatchEvent(launchedEvent(this.getApp().getAppId()))
     })
 
     this.resetInteract()

@@ -10,6 +10,7 @@
   <script type="module" src="./src/components/icons/file-explorer-icon.ts"></script>
   <script type="module" src="./src/components/icons/internet-explorer-icon.ts"></script>
   <script type="module" src="./src/components/icons/plaintext-icon.ts"></script>
+  <script type="module" src="./src/components/icons/media-icon.ts"></script>
   <script type="module" src="./src/main.ts"></script>
 </head>
 <body>
@@ -45,6 +46,11 @@
                   color="#ffffff" shadow="true">
     Credits.txt
   </plaintext-icon>
+  <media-icon class="win32-icon" slot="icons" icon='{"large": "/img/icons/video.ico"}'
+              fileLinkNode='{"type": "file", "physicalPath": "/fs/my-videos/Ammad Bakari - Maybe I Dont Get It.mp4"}'
+              color="#ffffff" shadow="true">
+    Ammad Bakari - Maybe I Don't Get It.mp4
+  </media-icon>
 </win32-desktop>
 <img id="splash" src="/img/splash.gif" alt="Starting Windows XP"/>
 <template id="blueScreen">
