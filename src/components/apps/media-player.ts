@@ -349,11 +349,6 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
     }
   }
 
-  private handlePlay(): void {
-    this.state = PlayerState.Playing
-    this.updateWindowProperties(true)
-  }
-
   private handleTimeUpdate(): void {
     const currentTime = this.player.currentTime
     this.sliderPosition = `${SLIDER_INITIAL_POSITION} + ${(currentTime / this.player.duration) * 100}%`
@@ -427,7 +422,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
         playerElement = html`
           <audio id="player" autoplay="${this.autoplay}" @timeupdate="${this.handleTimeUpdate}"
                  @loadedmetadata="${this.handleLoadedMetadata}"
-                 @ended="${this.handleEnded}" @play="${this.handlePlay}">
+                 @ended="${this.handleEnded}">
             ${source}
           </audio>`
         break
@@ -435,7 +430,7 @@ export class MediaPlayer extends Win32App implements FilePickedHandler {
         playerElement = html`
           <video id="player" autoplay="${this.autoplay}" @timeupdate="${this.handleTimeUpdate}"
                  @loadedmetadata="${this.handleLoadedMetadata}"
-                 @ended="${this.handleEnded}" @play="${this.handlePlay}">
+                 @ended="${this.handleEnded}">
             ${source}
           </video>`
         break
